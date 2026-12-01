@@ -2,6 +2,40 @@
 // Handles address suggestions, normalization, APN lookup, address validation,
 // parcel geometry/dimensions, and full ADU potential generation.
 
+import { regridService } from './regridService';
+
+const CUSTOM_PARCELS_KEY = 'adu-db-custom-parcels';
+
+export const getCustomParcels = () => {
+  try {
+    const raw = localStorage.getItem(CUSTOM_PARCELS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+export const saveCustomParcels = (list) => {
+  try {
+    const safeList = Array.isArray(list) ? list : [];
+    localStorage.setItem(CUSTOM_PARCELS_KEY, JSON.stringify(safeList));
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+export const clearCustomParcels = () => {
+  try {
+    localStorage.removeItem(CUSTOM_PARCELS_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 export const SAMPLE_SUGGESTIONS = [
   { street: '1240 Grand Ave', city: 'San Diego', state: 'California', stateCode: 'CA', zip: '92109', zoning: 'R-1-5 (Single Family)', lotSize: '6,250 sq ft', apn: '415-220-14' },
   { street: '4820 Sunset Blvd', city: 'Los Angeles', state: 'California', stateCode: 'CA', zip: '90027', zoning: 'R2 (Two-Family)', lotSize: '7,100 sq ft', apn: '554-180-22' },
@@ -101,8 +135,12 @@ const buildNeighborAPN = (baseApn, delta) => {
 };
 
 export const propertyService = {
+  getCustomParcels,
+  saveCustomParcels,
+  clearCustomParcels,
+
   /**
-   * Search suggestions for autocomplete as user types
+   * Search suggestions for autocomplete as user types (synchronous local + custom)
    * Supports searchMode: 'address' | 'apn'
    */
   getSuggestions(query, selectedState = '', searchMode = 'address') {
@@ -110,22 +148,26 @@ export const propertyService = {
     if (!q) return [];
 
     const cleanQ = normalizeAlnum(q).toLowerCase();
+    const combined = [...getCustomParcels(), ...SAMPLE_SUGGESTIONS];
 
-    return SAMPLE_SUGGESTIONS.filter(item => {
+    return combined.filter(item => {
       const itemCleanApn = normalizeAlnum(item.apn).toLowerCase();
+      const street = (item.street || '').toLowerCase();
+      const city = (item.city || '').toLowerCase();
+      const zip = (item.zip || '').toLowerCase();
 
       const matchQuery =
         searchMode === 'apn'
           ? cleanQ.length > 0 && itemCleanApn.includes(cleanQ)
-          : item.street.toLowerCase().includes(q) ||
-            item.city.toLowerCase().includes(q) ||
-            item.zip.toLowerCase().includes(q) ||
+          : street.includes(q) ||
+            city.includes(q) ||
+            zip.includes(q) ||
             (cleanQ.length > 0 && itemCleanApn.includes(cleanQ));
 
       if (selectedState && selectedState !== 'All') {
         const matchState =
-          item.state.toLowerCase() === selectedState.toLowerCase() ||
-          item.stateCode.toLowerCase() === selectedState.toLowerCase();
+          (item.state || '').toLowerCase() === selectedState.toLowerCase() ||
+          (item.stateCode || '').toLowerCase() === selectedState.toLowerCase();
         return matchQuery && matchState;
       }
       return matchQuery;
@@ -133,18 +175,98 @@ export const propertyService = {
   },
 
   /**
+   * Async suggestions merging live Regrid typeahead with local/custom suggestions
+   */
+  async getLiveSuggestions(query, selectedState = '', searchMode = 'address') {
+    const { regridToken, regridEnabled, dataSourceMode } = regridService.getApiConfig();
+    const localResults = propertyService.getSuggestions(query, selectedState, searchMode);
+
+    const canUseRegrid =
+      searchMode === 'address' &&
+      dataSourceMode !== 'local_only' &&
+      regridEnabled &&
+      Boolean(regridToken);
+
+    if (!canUseRegrid) {
+      return dataSourceMode === 'api_only' ? [] : localResults;
+    }
+
+    const regridResults = await regridService.typeahead(query);
+
+    if (dataSourceMode === 'api_only') {
+      return regridResults;
+    }
+
+    const seen = new Set();
+    const merged = [];
+    for (const item of [...regridResults, ...localResults]) {
+      const key = `${(item.street || '').toLowerCase()}|${(item.city || '').toLowerCase()}|${(item.stateCode || item.state || '').toLowerCase()}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        merged.push(item);
+      }
+    }
+    return merged;
+  },
+
+  /**
    * Look up property report by address
    */
-  async evaluateAddress(streetAddress, stateName = 'California') {
+  async evaluateAddress(streetAddress, stateName = 'California', coords = null) {
     const trimmedStreet = (streetAddress || '').trim();
     if (!trimmedStreet) {
       return { success: false, error: 'Please enter a street address.' };
     }
 
+    const { regridToken, regridEnabled, dataSourceMode } = regridService.getApiConfig();
+    const canUseRegrid = dataSourceMode !== 'local_only' && regridEnabled && Boolean(regridToken);
+
+    if (canUseRegrid) {
+      let regridParcel = null;
+      if (coords && coords.lat != null && coords.lng != null) {
+        regridParcel = await regridService.lookupByPoint(coords.lat, coords.lng);
+      }
+      if (!regridParcel) {
+        regridParcel = await regridService.lookupByAddress(trimmedStreet);
+      }
+
+      if (regridParcel) {
+        return propertyService.buildFeasibilityReport({
+          street: regridParcel.street || trimmedStreet,
+          city: regridParcel.city || propertyService.inferCity(trimmedStreet, stateName),
+          state: regridParcel.state || stateName || 'California',
+          zip: regridParcel.zip || '',
+          apn: regridParcel.apn || propertyService.generateDeterministicAPN(trimmedStreet),
+          zoning: regridParcel.zoning || 'Residential',
+          lotSize: regridParcel.lotSize || '6,500 sq ft',
+          lat: regridParcel.lat,
+          lng: regridParcel.lng,
+          ownerName: regridParcel.ownerName,
+          dimensions: regridParcel.dimensions,
+          parcelPolygon: regridParcel.parcelPolygon,
+          dataSource: regridParcel.dataSource || 'Regrid Live API',
+          parval: regridParcel.parval,
+          ll_bldg_count: regridParcel.ll_bldg_count,
+          fema_nri_risk_rating: regridParcel.fema_nri_risk_rating,
+          isVerifiedMatch: true
+        });
+      }
+
+      if (dataSourceMode === 'api_only') {
+        return {
+          success: false,
+          notFound: true,
+          message: `Address "${trimmedStreet}" not found in Regrid Live API.`
+        };
+      }
+    }
+
     const cleanStreet = trimmedStreet.toLowerCase();
-    const found = SAMPLE_SUGGESTIONS.find(s =>
-      cleanStreet.includes(s.street.toLowerCase()) || s.street.toLowerCase().includes(cleanStreet)
-    );
+    const allLocal = [...getCustomParcels(), ...SAMPLE_SUGGESTIONS];
+    const found = allLocal.find(s => {
+      const sStreet = (s.street || '').toLowerCase();
+      return sStreet && (cleanStreet.includes(sStreet) || sStreet.includes(cleanStreet));
+    });
 
     const isPotentiallyValidAddress =
       /^\d+\s+[a-zA-Z0-9\s.,#-]+$/i.test(trimmedStreet) && trimmedStreet.length >= 6;
@@ -180,6 +302,12 @@ export const propertyService = {
       apn,
       zoning,
       lotSize,
+      lat: found?.lat,
+      lng: found?.lng,
+      ownerName: found?.ownerName,
+      dimensions: found?.dimensions,
+      parcelPolygon: found?.parcelPolygon,
+      dataSource: found ? (found.dataSource || 'Local Parcel Database') : 'Local Deterministic Engine',
       isVerifiedMatch: !!found
     });
   },
@@ -204,7 +332,49 @@ export const propertyService = {
       };
     }
 
-    const found = SAMPLE_SUGGESTIONS.find(s => normalizeAlnum(s.apn) === cleanInput);
+    const { regridToken, regridEnabled, dataSourceMode } = regridService.getApiConfig();
+    const canUseRegrid = dataSourceMode !== 'local_only' && regridEnabled && Boolean(regridToken);
+
+    if (canUseRegrid) {
+      let regridParcel = await regridService.lookupByAPN(raw);
+      if (!regridParcel && cleanInput !== raw) {
+        regridParcel = await regridService.lookupByAPN(cleanInput);
+      }
+
+      if (regridParcel) {
+        return propertyService.buildFeasibilityReport({
+          street: regridParcel.street || `Unaddressed Parcel (${regridParcel.apn || raw})`,
+          city: regridParcel.city || 'Sacramento',
+          state: regridParcel.state || stateName || 'California',
+          zip: regridParcel.zip || '',
+          apn: regridParcel.apn || formatAPN(raw, cleanInput),
+          zoning: regridParcel.zoning || 'Residential',
+          lotSize: regridParcel.lotSize || '8,200 sq ft',
+          lat: regridParcel.lat,
+          lng: regridParcel.lng,
+          ownerName: regridParcel.ownerName,
+          dimensions: regridParcel.dimensions,
+          parcelPolygon: regridParcel.parcelPolygon,
+          dataSource: regridParcel.dataSource || 'Regrid Live API',
+          parval: regridParcel.parval,
+          ll_bldg_count: regridParcel.ll_bldg_count,
+          fema_nri_risk_rating: regridParcel.fema_nri_risk_rating,
+          isVacantLot: !regridParcel.street,
+          isVerifiedMatch: true
+        });
+      }
+
+      if (dataSourceMode === 'api_only') {
+        return {
+          success: false,
+          notFound: true,
+          message: `Parcel number "${raw}" not found in Regrid Live API.`
+        };
+      }
+    }
+
+    const allLocal = [...getCustomParcels(), ...SAMPLE_SUGGESTIONS];
+    const found = allLocal.find(s => normalizeAlnum(s.apn) === cleanInput);
     const formattedAPN = found ? found.apn : formatAPN(raw, cleanInput);
 
     const inferredCity =
@@ -227,7 +397,13 @@ export const propertyService = {
       apn: formattedAPN,
       zoning: found ? found.zoning : 'A-2 / R-1 Vacant Lot',
       lotSize: found ? found.lotSize : '8,200 sq ft',
-      isVacantLot: !found || found.street.includes('Unaddressed'),
+      lat: found?.lat,
+      lng: found?.lng,
+      ownerName: found?.ownerName,
+      dimensions: found?.dimensions,
+      parcelPolygon: found?.parcelPolygon,
+      dataSource: found ? (found.dataSource || 'Local Parcel Database') : 'Local Deterministic Engine',
+      isVacantLot: !found || (found.street || '').includes('Unaddressed'),
       isVerifiedMatch: !!found
     });
   },
@@ -263,34 +439,51 @@ export const propertyService = {
     apn,
     zoning,
     lotSize,
+    lat: overrideLat = null,
+    lng: overrideLng = null,
+    ownerName: overrideOwnerName = null,
+    dimensions: overrideDimensions = null,
+    parcelPolygon: overrideParcelPolygon = null,
+    dataSource = 'Local Deterministic Engine',
+    parval = null,
+    ll_bldg_count: bldgCount = null,
+    fema_nri_risk_rating: femaRiskRating = null,
     isVacantLot = false,
     isVerifiedMatch = true
   }) {
-    const fullAddress = `${street}, ${city}, ${state} ${zip}`;
+    const fullAddress = `${street}, ${city}, ${state}${zip ? ` ${zip}` : ''}`;
     const seed = hashString(`${street}|${apn}|${city}`);
 
     const baseCoord = CITY_COORDS[city] || CITY_COORDS.Sacramento;
     const latJitter = (((seed % 160) - 80) / 10000);
     const lngJitter = ((((Math.floor(seed / 160)) % 160) - 80) / 10000);
-    const lat = Number((baseCoord.lat + latJitter).toFixed(6));
-    const lng = Number((baseCoord.lng + lngJitter).toFixed(6));
+    const lat = Number.isFinite(Number(overrideLat)) && overrideLat !== null
+      ? Number(Number(overrideLat).toFixed(6))
+      : Number((baseCoord.lat + latJitter).toFixed(6));
+    const lng = Number.isFinite(Number(overrideLng)) && overrideLng !== null
+      ? Number(Number(overrideLng).toFixed(6))
+      : Number((baseCoord.lng + lngJitter).toFixed(6));
 
-    // Deterministic residential lot dimensions (ft)
-    const northFt = 95 + (seed % 36); // 95 - 130 ft
-    const southFt = northFt + ((seed % 9) - 2); // slight realistic taper
-    const eastFt = 140 + ((seed >> 3) % 35); // 140 - 174 ft
-    const westFt = eastFt - ((seed >> 2) % 6);
+    // Deterministic residential lot dimensions (ft) when not provided by GIS/Regrid
+    const defaultNorthFt = 95 + (seed % 36); // 95 - 130 ft
+    const defaultSouthFt = defaultNorthFt + ((seed % 9) - 2); // slight realistic taper
+    const defaultEastFt = 140 + ((seed >> 3) % 35); // 140 - 174 ft
+    const defaultWestFt = defaultEastFt - ((seed >> 2) % 6);
 
-    const dimensions = {
-      northFt,
-      eastFt,
-      southFt,
-      westFt
-    };
+    const dimensions = overrideDimensions && overrideDimensions.northFt
+      ? overrideDimensions
+      : {
+          northFt: defaultNorthFt,
+          eastFt: defaultEastFt,
+          southFt: defaultSouthFt,
+          westFt: defaultWestFt
+        };
 
-    const avgWidth = (northFt + southFt) / 2;
-    const avgDepth = (eastFt + westFt) / 2;
-    const parcelPolygon = buildRectPolygon(lat, lng, avgWidth, avgDepth, southFt - northFt);
+    const avgWidth = (dimensions.northFt + dimensions.southFt) / 2;
+    const avgDepth = (dimensions.eastFt + dimensions.westFt) / 2;
+    const parcelPolygon = Array.isArray(overrideParcelPolygon) && overrideParcelPolygon.length >= 3
+      ? overrideParcelPolygon
+      : buildRectPolygon(lat, lng, avgWidth, avgDepth, dimensions.southFt - dimensions.northFt);
 
     // Neighboring parcel offsets (west, east, north-west, north, north-east)
     const lotSpacingLng = feetToLng(avgWidth + 4, lat);
@@ -314,7 +507,7 @@ export const propertyService = {
       };
     });
 
-    const ownerName = OWNER_NAMES[seed % OWNER_NAMES.length];
+    const ownerName = overrideOwnerName || OWNER_NAMES[seed % OWNER_NAMES.length];
 
     const interactiveMapOptions = [
       {
@@ -382,7 +575,11 @@ export const propertyService = {
         ownerName,
         dimensions,
         parcelPolygon,
-        neighborPolygons
+        neighborPolygons,
+        dataSource,
+        ...(parval !== null ? { parval } : {}),
+        ...(bldgCount !== null ? { ll_bldg_count: bldgCount } : {}),
+        ...(femaRiskRating !== null ? { fema_nri_risk_rating: femaRiskRating } : {})
       },
       interactiveMapOptions,
       developmentOptions: [

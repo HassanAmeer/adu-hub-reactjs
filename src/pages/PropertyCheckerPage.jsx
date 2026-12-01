@@ -65,6 +65,7 @@ const PropertyCheckerPage = () => {
   // Suggestions & validation
   const [suggestions, setSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [selectedCoords, setSelectedCoords] = useState(null);
   const [validationError, setValidationError] = useState(null);
   const [evaluatedReport, setEvaluatedReport] = useState(null);
 
@@ -94,6 +95,16 @@ const PropertyCheckerPage = () => {
     const queryApn = searchParams.get('apn');
     const queryMode = searchParams.get('mode');
     const queryState = searchParams.get('state');
+    const queryLat = searchParams.get('lat');
+    const queryLng = searchParams.get('lng');
+    const parsedCoords =
+      queryLat && queryLng && !Number.isNaN(parseFloat(queryLat)) && !Number.isNaN(parseFloat(queryLng))
+        ? { lat: parseFloat(queryLat), lng: parseFloat(queryLng) }
+        : null;
+
+    if (parsedCoords) {
+      setSelectedCoords(parsedCoords);
+    }
 
     let resolvedStateName = queryState || 'California';
     if (queryState) {
@@ -112,7 +123,7 @@ const PropertyCheckerPage = () => {
       if (queryAddr) setAddress(queryAddr);
       if (queryApn) {
         setTimeout(() => {
-          handleRunCheck(queryAddr || '', resolvedStateName, 'apn', queryApn);
+          handleRunCheck(queryAddr || '', resolvedStateName, 'apn', queryApn, parsedCoords);
         }, 400);
       }
     } else if (queryAddr) {
@@ -120,7 +131,7 @@ const PropertyCheckerPage = () => {
       setAddress(queryAddr);
       if (queryApn) setApnInput(queryApn);
       setTimeout(() => {
-        handleRunCheck(queryAddr, resolvedStateName, 'address', queryApn || '');
+        handleRunCheck(queryAddr, resolvedStateName, 'address', queryApn || '', parsedCoords);
       }, 400);
     }
   }, [searchParams]);
@@ -133,12 +144,34 @@ const PropertyCheckerPage = () => {
 
   // Autocomplete as user types street address
   useEffect(() => {
-    if (searchMode === 'address' && address.trim().length >= 2) {
-      const list = propertyService.getSuggestions(address, currentState?.name || selectedState);
-      setSuggestions(list);
-    } else {
-      setSuggestions([]);
+    let cancelled = false;
+    if (searchMode !== 'address' || address.trim().length < 2) {
+      const clearTimer = setTimeout(() => {
+        if (!cancelled) setSuggestions([]);
+      }, 0);
+      return () => {
+        cancelled = true;
+        clearTimeout(clearTimer);
+      };
     }
+
+    const timer = setTimeout(async () => {
+      try {
+        const list = await propertyService.getLiveSuggestions(address, currentState?.name || selectedState, searchMode);
+        if (!cancelled) {
+          setSuggestions(list || []);
+        }
+      } catch {
+        if (!cancelled) {
+          setSuggestions([]);
+        }
+      }
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [address, selectedState, currentState, searchMode]);
 
   const handleSelectSuggestion = (item) => {
@@ -147,6 +180,7 @@ const PropertyCheckerPage = () => {
     if (item.lotSize) setLotSize(item.lotSize);
     if (item.city) setSelectedCity(item.city);
     if (item.apn) setApnInput(item.apn);
+    setSelectedCoords(item.lat && item.lng ? { lat: item.lat, lng: item.lng } : null);
     setShowSuggestions(false);
     setValidationError(null);
   };
@@ -157,11 +191,12 @@ const PropertyCheckerPage = () => {
     );
   };
 
-  const handleRunCheck = async (addrToUse, stateToUse, modeOverride, apnOverride) => {
+  const handleRunCheck = async (addrToUse, stateToUse, modeOverride, apnOverride, coordsOverride) => {
     const targetAddr = addrToUse || address;
     const targetState = stateToUse || currentState?.name || 'California';
     const activeMode = modeOverride || searchMode;
     const targetApn = apnOverride !== undefined ? apnOverride : apnInput;
+    const targetCoords = coordsOverride !== undefined ? coordsOverride : selectedCoords;
 
     setLoading(true);
     setValidationError(null);
@@ -182,7 +217,7 @@ const PropertyCheckerPage = () => {
         setStep(1);
         return;
       }
-      res = await propertyService.evaluateAddress(targetAddr, targetState);
+      res = await propertyService.evaluateAddress(targetAddr, targetState, targetCoords || undefined);
     }
 
     setLoading(false);
@@ -463,6 +498,7 @@ const PropertyCheckerPage = () => {
                               value={address}
                               onChange={e => {
                                 setAddress(e.target.value);
+                                setSelectedCoords(null);
                                 setShowSuggestions(true);
                               }}
                               onFocus={() => setShowSuggestions(true)}
@@ -488,12 +524,24 @@ const PropertyCheckerPage = () => {
                                     className="w-full text-left p-3.5 hover:bg-slate-50 transition-colors flex items-start gap-3"
                                   >
                                     <MapPin className="w-4 h-4 text-secondary mt-1 flex-shrink-0" />
-                                    <div>
-                                      <p className="text-sm font-bold text-slate-800">
-                                        {item.street}
-                                      </p>
-                                      <p className="text-xs text-slate-400">
-                                        {item.city}, {item.stateCode} {item.zip} • <span className="text-emerald-600 font-semibold">{item.zoning}</span>
+                                    <div className="min-w-0 flex-1">
+                                      <div className="flex items-center justify-between gap-2">
+                                        <p className="text-sm font-bold text-slate-800 truncate">
+                                          {item.street}
+                                        </p>
+                                        <span
+                                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${
+                                            item.isRegrid
+                                              ? 'bg-sky-50 text-sky-700 border border-sky-200'
+                                              : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                          }`}
+                                        >
+                                          {item.isRegrid ? 'Regrid Live' : 'Verified'}
+                                        </span>
+                                      </div>
+                                      <p className="text-xs text-slate-400 truncate">
+                                        {item.context || `${item.city}, ${item.stateCode} ${item.zip}`}
+                                        {item.zoning ? <> • <span className="text-emerald-600 font-semibold">{item.zoning}</span></> : null}
                                       </p>
                                     </div>
                                   </button>
@@ -729,9 +777,22 @@ const PropertyCheckerPage = () => {
                       APN: <strong className="text-slate-700">{evaluatedReport?.property?.apn || apnInput || '415-220-14'}</strong> • Zoning: <strong className="text-slate-700">{zoning}</strong>
                     </p>
                   </div>
-                  <span className="badge badge-allowed !bg-emerald-500/20 !text-emerald-700 !border-emerald-500/30 text-sm px-4 py-2">
-                    Allowed (By-Right Ministerial)
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold border ${
+                        evaluatedReport?.property?.dataSource === 'Regrid Live API'
+                          ? 'bg-sky-50 text-sky-700 border-sky-200'
+                          : evaluatedReport?.property?.dataSource === 'Custom Uploaded'
+                          ? 'bg-amber-50 text-amber-700 border-amber-200'
+                          : 'bg-slate-100 text-slate-700 border-slate-200'
+                      }`}
+                    >
+                      {evaluatedReport?.property?.dataSource || 'ADUNavi Verified'}
+                    </span>
+                    <span className="badge badge-allowed !bg-emerald-500/20 !text-emerald-700 !border-emerald-500/30 text-sm px-4 py-2">
+                      Allowed (By-Right Ministerial)
+                    </span>
+                  </div>
                 </div>
 
                 {/* Property Dimensions Summary Strip */}

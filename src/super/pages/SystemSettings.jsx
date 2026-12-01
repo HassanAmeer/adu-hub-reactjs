@@ -2,7 +2,7 @@
 // Global platform configuration editor with tabs: General Settings, Appearance, SEO, Emails, and Security.
 // Integrates with local dbService settings store and updates Admin Credentials directly in Firestore.
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Settings,
   Palette,
@@ -18,12 +18,22 @@ import {
   Lock,
   User,
   Eye,
-  EyeOff
+  EyeOff,
+  Plug,
+  Database,
+  Key,
+  Upload,
+  Download,
+  Trash2,
+  AlertCircle,
+  Wifi
 } from 'lucide-react';
 import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '../../services/firebase';
 import { COLLECTIONS } from '../../config';
 import { dbService } from '../../services/dbService';
+import { regridService } from '../../services/regridService';
+import { propertyService } from '../../services/propertyService';
 import { useAuth } from '../../context/AuthContext';
 
 const SystemSettings = () => {
@@ -75,6 +85,39 @@ const SystemSettings = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+  // API Integrations & Data State
+  const [regridEnabled, setRegridEnabled] = useState(true);
+  const [regridApiToken, setRegridApiToken] = useState(import.meta.env.VITE_REGRID_API_TOKEN || '');
+  const [showRegridToken, setShowRegridToken] = useState(false);
+  const [dataSourceMode, setDataSourceMode] = useState('hybrid');
+  const [testingRegrid, setTestingRegrid] = useState(false);
+  const [regridTestStatus, setRegridTestStatus] = useState(null);
+
+  const [zoneomicsApiKey, setZoneomicsApiKey] = useState('');
+  const [rentcastApiKey, setRentcastApiKey] = useState('');
+  const [geminiApiKey, setGeminiApiKey] = useState('');
+  const [showZoneomicsKey, setShowZoneomicsKey] = useState(false);
+  const [showRentcastKey, setShowRentcastKey] = useState(false);
+  const [showGeminiKey, setShowGeminiKey] = useState(false);
+
+  const getStoredCustomParcelsCount = () => {
+    try {
+      if (typeof propertyService?.getCustomParcels === 'function') {
+        const list = propertyService.getCustomParcels();
+        return Array.isArray(list) ? list.length : 0;
+      }
+      const raw = localStorage.getItem('adu-db-custom-parcels');
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.length : 0;
+    } catch {
+      return 0;
+    }
+  };
+
+  const [customParcelsCount, setCustomParcelsCount] = useState(() => getStoredCustomParcelsCount());
+  const [customUploadStatus, setCustomUploadStatus] = useState(null);
+  const fileInputRef = useRef(null);
+
   useEffect(() => {
     const loadSettings = async () => {
       let settings = dbService.getSettings();
@@ -124,6 +167,15 @@ const SystemSettings = () => {
       setFromEmail(settings.fromEmail || 'no-reply@adunavi.com');
       setFromName(settings.fromName || 'ADU Navi');
 
+      // API Integrations & Data
+      const envToken = import.meta.env.VITE_REGRID_API_TOKEN || '';
+      setRegridEnabled(settings.regridEnabled !== undefined ? settings.regridEnabled : Boolean(settings.regridApiToken || envToken));
+      setRegridApiToken(settings.regridApiToken || envToken);
+      setDataSourceMode(settings.dataSourceMode || 'hybrid');
+      setZoneomicsApiKey(settings.zoneomicsApiKey || '');
+      setRentcastApiKey(settings.rentcastApiKey || '');
+      setGeminiApiKey(settings.geminiApiKey || '');
+
       // Credentials prefill
       if (currentUser) {
         setAdminEmail(currentUser.email || '');
@@ -135,12 +187,199 @@ const SystemSettings = () => {
     loadSettings();
   }, [currentUser]);
 
+  const handleTestRegridConnection = async () => {
+    setTestingRegrid(true);
+    setRegridTestStatus(null);
+    try {
+      const result = await regridService.testConnection(regridApiToken);
+      if (result?.ok || result?.success) {
+        const count = result.count ?? result.parcelCount ?? (Array.isArray(result.parcels) ? result.parcels.length : 0);
+        setRegridTestStatus({
+          type: 'success',
+          message: result.message || `Connected: ${count} live parcels returned`
+        });
+      } else {
+        setRegridTestStatus({
+          type: 'error',
+          message: result?.error || result?.message || 'Connection failed. Verify your Regrid API token.'
+        });
+      }
+    } catch (err) {
+      setRegridTestStatus({
+        type: 'error',
+        message: err?.message || 'Failed to test Regrid connection.'
+      });
+    } finally {
+      setTestingRegrid(false);
+    }
+  };
+
+  const parseCsvLine = (line) => {
+    const values = [];
+    let current = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i += 1) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          current += '"';
+          i += 1;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === ',' && !inQuotes) {
+        values.push(current.trim());
+        current = '';
+      } else {
+        current += ch;
+      }
+    }
+    values.push(current.trim());
+    return values;
+  };
+
+  const normalizeParcelRecord = (raw) => {
+    const getField = (...keys) => {
+      for (const k of keys) {
+        if (raw[k] !== undefined && raw[k] !== null && String(raw[k]).trim() !== '') {
+          return raw[k];
+        }
+      }
+      return '';
+    };
+    const toNumberOrNull = (val) => {
+      if (val === '' || val === null || val === undefined) return null;
+      const num = Number(val);
+      return Number.isFinite(num) ? num : null;
+    };
+
+    const street = String(getField('street', 'address', 'Street', 'Address')).trim();
+    const city = String(getField('city', 'City')).trim();
+    const state = String(getField('state', 'State')).trim();
+    const zip = String(getField('zip', 'zipcode', 'postalCode', 'Zip')).trim();
+    const apn = String(getField('apn', 'parcelId', 'APN', 'ParcelID')).trim();
+    const zoning = String(getField('zoning', 'zone', 'Zoning')).trim();
+    const lotSize = toNumberOrNull(getField('lotSize', 'lot_size', 'sqft', 'LotSize'));
+    const ownerName = String(getField('ownerName', 'owner', 'owner_name', 'OwnerName')).trim();
+    const lat = toNumberOrNull(getField('lat', 'latitude', 'Lat'));
+    const lng = toNumberOrNull(getField('lng', 'lon', 'longitude', 'Lng'));
+
+    return {
+      ...raw,
+      street,
+      city,
+      state,
+      zip,
+      apn,
+      zoning,
+      lotSize,
+      ownerName,
+      lat,
+      lng
+    };
+  };
+
+  const handleParcelFileUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCustomUploadStatus(null);
+
+    try {
+      const text = await file.text();
+      let records = [];
+
+      if (file.name.toLowerCase().endsWith('.json')) {
+        const parsed = JSON.parse(text);
+        const rawList = Array.isArray(parsed)
+          ? parsed
+          : (Array.isArray(parsed?.parcels) ? parsed.parcels : (Array.isArray(parsed?.data) ? parsed.data : null));
+        if (!rawList) {
+          throw new Error('JSON must be an array of parcel objects or contain a "parcels" array.');
+        }
+        records = rawList.map(normalizeParcelRecord).filter(p => p.street || p.apn);
+      } else {
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length < 2) {
+          throw new Error('CSV must include a header row and at least one parcel row.');
+        }
+        const headers = parseCsvLine(lines[0]).map(h => h.replace(/^"|"$/g, '').trim());
+        for (let i = 1; i < lines.length; i += 1) {
+          const cols = parseCsvLine(lines[i]);
+          const rowObj = {};
+          headers.forEach((header, idx) => {
+            if (header) rowObj[header] = cols[idx] ?? '';
+          });
+          const normalized = normalizeParcelRecord(rowObj);
+          if (normalized.street || normalized.apn) {
+            records.push(normalized);
+          }
+        }
+      }
+
+      if (records.length === 0) {
+        throw new Error('No valid parcel records found (each row needs at least a street or apn).');
+      }
+
+      if (typeof propertyService?.saveCustomParcels === 'function') {
+        propertyService.saveCustomParcels(records);
+      } else {
+        localStorage.setItem('adu-db-custom-parcels', JSON.stringify(records));
+      }
+
+      setCustomParcelsCount(records.length);
+      setCustomUploadStatus({
+        type: 'success',
+        message: `Imported ${records.length} custom parcel${records.length === 1 ? '' : 's'} from ${file.name}.`
+      });
+    } catch (err) {
+      setCustomUploadStatus({
+        type: 'error',
+        message: err?.message || 'Failed to parse parcel file.'
+      });
+    } finally {
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleDownloadSampleCsv = () => {
+    const csvContent = [
+      'street,city,state,zip,apn,zoning,lotSize,ownerName,lat,lng',
+      '"742 Evergreen Terrace","Los Angeles","CA","90001","5001-012-034","R1",6500,"Jane Doe",33.9731,-118.2487',
+      '"1204 Oak Ridge Ave","Austin","TX","78704","041208-0311","SF-3",7800,"John Smith",30.2458,-97.7685'
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'sample-parcels.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleClearCustomParcels = () => {
+    if (typeof propertyService?.clearCustomParcels === 'function') {
+      propertyService.clearCustomParcels();
+    } else {
+      localStorage.removeItem('adu-db-custom-parcels');
+    }
+    setCustomParcelsCount(0);
+    setCustomUploadStatus({
+      type: 'success',
+      message: 'Cleared all custom uploaded parcel records.'
+    });
+  };
+
   const handleSaveSettings = async (e) => {
     e.preventDefault();
     setSaving(true);
 
     try {
-      // 1. Save all general config to LocalStorage settings DB
+      // 1. Save all general config to LocalStorage settings DB & Firestore settings/global
       dbService.saveSettings({
         siteName,
         contactEmail,
@@ -165,7 +404,13 @@ const SystemSettings = () => {
         smtpUser,
         smtpPass,
         fromEmail,
-        fromName
+        fromName,
+        regridEnabled,
+        regridApiToken,
+        dataSourceMode,
+        zoneomicsApiKey,
+        rentcastApiKey,
+        geminiApiKey
       });
 
       // 2. If credentials changed, update Firestore doc
@@ -261,7 +506,8 @@ const SystemSettings = () => {
     { id: 'appearance', label: 'Appearance', icon: Palette },
     { id: 'seo', label: 'SEO Metadata', icon: Search },
     { id: 'emails', label: 'Emails & Alerts', icon: Mail },
-    { id: 'security', label: 'Admin Credentials', icon: ShieldCheck }
+    { id: 'security', label: 'Admin Credentials', icon: ShieldCheck },
+    { id: 'integrations', label: 'API Integrations & Data', icon: Plug }
   ];
 
   return (
@@ -656,6 +902,269 @@ const SystemSettings = () => {
                   </button>
                 </div>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 6: API Integrations & Data */}
+        {activeTab === 'integrations' && (
+          <div className="space-y-6">
+            {/* Section 1: Regrid Parcel & Live Search API */}
+            <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-xs space-y-6">
+              <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div className="flex items-center gap-2.5">
+                  <Wifi className="w-5 h-5 text-emerald-500" />
+                  <div>
+                    <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider">Regrid Parcel &amp; Live Search API</h3>
+                    <p className="text-[11px] text-slate-400 mt-0.5">Configure live US parcel lookup, boundaries, APN, and zoning data.</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setRegridEnabled(!regridEnabled)}
+                  className="text-slate-400 hover:text-slate-600 transition-colors shrink-0"
+                  aria-label="Toggle Regrid API"
+                >
+                  {regridEnabled ? (
+                    <ToggleRight className="w-10 h-10 text-emerald-600" />
+                  ) : (
+                    <ToggleLeft className="w-10 h-10 text-slate-300" />
+                  )}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
+                    Regrid API Token
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <div className="relative flex-1">
+                      <Key className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-400" />
+                      <input
+                        type={showRegridToken ? 'text' : 'password'}
+                        className="input-field !pl-10 !pr-10 font-mono text-xs"
+                        placeholder="Enter Regrid API token..."
+                        value={regridApiToken}
+                        onChange={e => setRegridApiToken(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowRegridToken(!showRegridToken)}
+                        className="absolute right-3 top-3.5 text-slate-400 hover:text-slate-600 transition-colors"
+                        aria-label={showRegridToken ? 'Hide Regrid token' : 'Show Regrid token'}
+                      >
+                        {showRegridToken ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleTestRegridConnection}
+                      disabled={testingRegrid || !regridApiToken.trim()}
+                      className="px-4 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors disabled:opacity-50 shrink-0"
+                    >
+                      {testingRegrid ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          Testing...
+                        </>
+                      ) : (
+                        <>
+                          <Plug className="w-4 h-4" />
+                          Test Regrid Connection
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {regridTestStatus && (
+                    <div
+                      className={`mt-3 p-3 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
+                        regridTestStatus.type === 'success'
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                          : 'bg-rose-50 border-rose-200 text-rose-700'
+                      }`}
+                    >
+                      {regridTestStatus.type === 'success' ? (
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      ) : (
+                        <AlertCircle className="w-4 h-4 shrink-0" />
+                      )}
+                      <span>{regridTestStatus.message}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
+                    Data Source Mode
+                  </label>
+                  <select
+                    className="input-field"
+                    value={dataSourceMode}
+                    onChange={e => setDataSourceMode(e.target.value)}
+                  >
+                    <option value="hybrid">Hybrid — Regrid Live API + Built-in/Uploaded Fallback (Recommended)</option>
+                    <option value="api_only">Live API Only (Regrid / Third-Party)</option>
+                    <option value="local_only">Built-in &amp; Custom Uploaded Data Only</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 2: Third-Party APIs (Optional Stack) */}
+            <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-xs space-y-6">
+              <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100">
+                <Key className="w-5 h-5 text-emerald-500" />
+                <div>
+                  <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider">Third-Party APIs (Optional Stack)</h3>
+                  <p className="text-[11px] text-slate-400 mt-0.5">Optional enrichment keys for zoning setbacks, rent estimates, and AI assistance.</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
+                    Zoneomics Zoning &amp; Setbacks API Key
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showZoneomicsKey ? 'text' : 'password'}
+                      className="input-field !pr-10 font-mono text-xs"
+                      placeholder="Optional Zoneomics key"
+                      value={zoneomicsApiKey}
+                      onChange={e => setZoneomicsApiKey(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowZoneomicsKey(!showZoneomicsKey)}
+                      className="absolute right-3 top-3.5 text-slate-400 hover:text-slate-600 transition-colors"
+                      aria-label={showZoneomicsKey ? 'Hide Zoneomics key' : 'Show Zoneomics key'}
+                    >
+                      {showZoneomicsKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
+                    RentCast Property &amp; Rent Estimates API Key
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showRentcastKey ? 'text' : 'password'}
+                      className="input-field !pr-10 font-mono text-xs"
+                      placeholder="Optional RentCast key"
+                      value={rentcastApiKey}
+                      onChange={e => setRentcastApiKey(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowRentcastKey(!showRentcastKey)}
+                      className="absolute right-3 top-3.5 text-slate-400 hover:text-slate-600 transition-colors"
+                      aria-label={showRentcastKey ? 'Hide RentCast key' : 'Show RentCast key'}
+                    >
+                      {showRentcastKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">
+                    Google Gemini AI Assistant API Key
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showGeminiKey ? 'text' : 'password'}
+                      className="input-field !pr-10 font-mono text-xs"
+                      placeholder="Optional Gemini key"
+                      value={geminiApiKey}
+                      onChange={e => setGeminiApiKey(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowGeminiKey(!showGeminiKey)}
+                      className="absolute right-3 top-3.5 text-slate-400 hover:text-slate-600 transition-colors"
+                      aria-label={showGeminiKey ? 'Hide Gemini key' : 'Show Gemini key'}
+                    >
+                      {showGeminiKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 3: Custom Property / Parcel Data Upload (CSV / JSON) */}
+            <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-xs space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div className="flex items-center gap-2.5">
+                  <Database className="w-5 h-5 text-emerald-500" />
+                  <div>
+                    <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider">Custom Property / Parcel Data Upload (CSV / JSON)</h3>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      Import custom parcels (<code className="font-mono">street,city,state,zip,apn,zoning,lotSize,ownerName,lat,lng</code>).
+                    </p>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 shrink-0">
+                  <Database className="w-3.5 h-3.5 text-emerald-600" />
+                  {customParcelsCount} Custom Parcel{customParcelsCount === 1 ? '' : 's'} Loaded
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".csv,.json,text/csv,application/json"
+                  onChange={handleParcelFileUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-colors"
+                >
+                  <Upload className="w-4 h-4" />
+                  Upload CSV / JSON
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadSampleCsv}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-colors"
+                >
+                  <Download className="w-4 h-4" />
+                  Download Sample CSV
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleClearCustomParcels}
+                  disabled={customParcelsCount === 0}
+                  className="px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-colors disabled:opacity-40"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Clear Custom Data
+                </button>
+              </div>
+
+              {customUploadStatus && (
+                <div
+                  className={`p-3 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
+                    customUploadStatus.type === 'success'
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                      : 'bg-rose-50 border-rose-200 text-rose-700'
+                  }`}
+                >
+                  {customUploadStatus.type === 'success' ? (
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  ) : (
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                  )}
+                  <span>{customUploadStatus.message}</span>
+                </div>
+              )}
             </div>
           </div>
         )}

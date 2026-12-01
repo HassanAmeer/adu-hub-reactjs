@@ -37,29 +37,52 @@ export const PropertyCapabilityPanel = () => {
   // Address & APN suggestions on change
   useEffect(() => {
     const query = searchMode === 'address' ? streetAddress : apnInput;
-    if (query.trim().length >= 2) {
-      const list = propertyService.getSuggestions(query, selectedState);
-      setSuggestions(list);
-    } else {
-      setSuggestions([]);
+    let cancelled = false;
+    if (query.trim().length < 2) {
+      const clearTimer = setTimeout(() => {
+        if (!cancelled) setSuggestions([]);
+      }, 0);
+      return () => {
+        cancelled = true;
+        clearTimeout(clearTimer);
+      };
     }
+
+    const timer = setTimeout(async () => {
+      try {
+        const list = await propertyService.getLiveSuggestions(query, selectedState, searchMode);
+        if (!cancelled) {
+          setSuggestions(list || []);
+        }
+      } catch {
+        if (!cancelled) {
+          setSuggestions([]);
+        }
+      }
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [streetAddress, apnInput, selectedState, searchMode]);
 
   const handleSelectSuggestion = (item) => {
     setStreetAddress(item.street);
-    setSelectedState(item.state);
+    if (item.state) setSelectedState(item.state);
     setShowSuggestions(false);
-    triggerAddressLookup(item.street, item.state);
+    const coords = item.lat && item.lng ? { lat: item.lat, lng: item.lng } : undefined;
+    triggerAddressLookup(item.street, item.state, coords);
   };
 
   const handleSelectApnSuggestion = (item) => {
     setApnInput(item.apn);
-    setSelectedState(item.state);
+    if (item.state) setSelectedState(item.state);
     setShowSuggestions(false);
     triggerAPNLookup(item.apn, item.state);
   };
 
-  const triggerAddressLookup = async (addressToLookUp, stateToUse) => {
+  const triggerAddressLookup = async (addressToLookUp, stateToUse, coords) => {
     const addr = addressToLookUp || streetAddress;
     const st = stateToUse || selectedState;
     if (!addr.trim()) return;
@@ -68,7 +91,7 @@ export const PropertyCapabilityPanel = () => {
     setErrorInfo(null);
     setReport(null);
 
-    const res = await propertyService.evaluateAddress(addr, st);
+    const res = await propertyService.evaluateAddress(addr, st, coords);
     setLoading(false);
 
     if (!res.success) {
@@ -195,12 +218,24 @@ export const PropertyCapabilityPanel = () => {
                         className="w-full text-left px-4 py-3 hover:bg-slate-800/80 transition-colors flex items-start gap-3"
                       >
                         <MapPin className="w-4 h-4 text-secondary mt-0.5 flex-shrink-0" />
-                        <div>
-                          <p className="text-sm font-bold text-white">
-                            {item.street}
-                          </p>
-                          <p className="text-xs text-slate-400">
-                            {item.city}, {item.stateCode} {item.zip} • <span className="text-emerald-400">{item.zoning}</span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-sm font-bold text-white truncate">
+                              {item.street}
+                            </p>
+                            <span
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${
+                                item.isRegrid
+                                  ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30'
+                                  : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                              }`}
+                            >
+                              {item.isRegrid ? 'Regrid Live' : 'Verified'}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-400 truncate">
+                            {item.context || `${item.city}, ${item.stateCode} ${item.zip}`}
+                            {item.zoning ? <> • <span className="text-emerald-400">{item.zoning}</span></> : null}
                           </p>
                         </div>
                       </button>
@@ -363,13 +398,18 @@ export const PropertyCapabilityPanel = () => {
         >
           {/* Property Snapshot */}
           <div className="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="text-xs text-slate-300 font-semibold">
                 APN: {report.property.apn}
               </span>
-              <span className="badge badge-allowed !bg-emerald-500/20 !text-emerald-300 !border-emerald-500/30 text-[11px]">
-                Allowed (By-Right)
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                  {report.property.dataSource || 'ADUNavi Verified'}
+                </span>
+                <span className="badge badge-allowed !bg-emerald-500/20 !text-emerald-300 !border-emerald-500/30 text-[11px]">
+                  Allowed (By-Right)
+                </span>
+              </div>
             </div>
             <p className="text-base font-bold text-white leading-tight">
               {report.property.address}
@@ -450,7 +490,10 @@ export const PropertyCapabilityPanel = () => {
                 const apnQuery = searchMode === 'apn' && report.property.apn
                   ? `&apn=${encodeURIComponent(report.property.apn)}&mode=${searchMode}`
                   : '';
-                navigate(`${ROUTES.PROPERTY_CHECKER}?${baseQuery}${apnQuery}`);
+                const coordsQuery = report.property.lat && report.property.lng
+                  ? `&lat=${encodeURIComponent(report.property.lat)}&lng=${encodeURIComponent(report.property.lng)}`
+                  : '';
+                navigate(`${ROUTES.PROPERTY_CHECKER}?${baseQuery}${apnQuery}${coordsQuery}`);
               }}
               className="flex-1 bg-white hover:bg-slate-100 text-primary font-extrabold py-4 px-6 rounded-xl text-base shadow-xl transition-all flex items-center justify-center gap-2"
             >
