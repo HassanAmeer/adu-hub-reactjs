@@ -24,7 +24,8 @@ import {
   Receipt,
   ChevronRight,
   Info,
-  Loader2
+  Loader2,
+  UserCheck
 } from 'lucide-react';
 
 const STRIPE_PAYMENT_LINK = import.meta.env.VITE_STRIPE_PAYMENT_LINK_PRO || '';
@@ -116,7 +117,7 @@ const Subscriptions = () => {
             status: 'approved'
           });
           dbService.addLog(`Stripe Hosted Checkout successful for ${currentUser.email}. Upgraded to ${planParam.toUpperCase()}.`);
-          setSuccess(`🎉 Payment Successful via Stripe! Your account is now upgraded to ${planParam === 'pro' ? 'Standard Pro Tier' : planParam}.`);
+          setSuccess(`🎉 Payment Successful via Stripe! Your account is now upgraded to ${planParam === 'pro' ? 'Standard Pro Tier' : planParam}. Your 1-on-1 Professional ADU Consultancy & Professional Feasibility Report are unlocked—an ADU specialist will follow up within 24–48 hours.`);
           refreshUser();
 
           // Refresh invoices ledger
@@ -267,7 +268,7 @@ const Subscriptions = () => {
         // Add log
         dbService.addLog(`Instantly activated ${selectedPlan.name} plan for user ${currentUser.email} in demo mode`);
         
-        setSuccess(`Success! Your account has been upgraded to ${selectedPlan.name} instantly.`);
+        setSuccess(`Success! Your account has been upgraded to ${selectedPlan.name} instantly. Your 1-on-1 Professional ADU Consultancy & Professional Feasibility Report are included—an ADU specialist will follow up within 24–48 hours.`);
         refreshUser();
         
         // Reload invoices in the ledger
@@ -360,7 +361,7 @@ const Subscriptions = () => {
       dbService.addLog(`Stripe payment completed for user ${currentUser.email}. Subscription upgraded to ${selectedPlan.name.toUpperCase()}.`);
 
       setPendingDeposit(null);
-      setSuccess(`Payment successful! Your account has been upgraded to ${selectedPlan.name} plan.`);
+      setSuccess(`Payment successful! Your account has been upgraded to ${selectedPlan.name} plan. Your 1-on-1 Professional ADU Consultancy & Professional Feasibility Report are now active—an ADU specialist will follow up within 24–48 hours.`);
       setShowPaymentModal(false);
       setSelectedPlan(null);
       refreshUser();
@@ -668,9 +669,22 @@ const Subscriptions = () => {
 
       {/* ── Success Banner ── */}
       {success && (
-        <div className="bg-emerald-50 text-emerald-800 p-4 rounded-2xl border border-emerald-250 text-sm font-semibold flex items-center gap-2.5 shadow-sm">
-          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" /> 
-          <span>{success}</span>
+        <div className="bg-emerald-50 text-emerald-900 p-5 rounded-2xl border border-emerald-200 text-sm font-semibold space-y-2.5 shadow-sm">
+          <div className="flex items-start gap-2.5">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+            <span>{success}</span>
+          </div>
+          {!isFree && (
+            <div className="ml-7 bg-white/90 border border-emerald-200/80 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 text-emerald-800 font-bold">
+                <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>1-on-1 Professional ADU Consultancy &amp; Professional Feasibility Report Unlocked</span>
+              </div>
+              <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg self-start sm:self-auto whitespace-nowrap">
+                Specialist follow-up in 24–48 hrs
+              </span>
+            </div>
+          )}
         </div>
       )}
 
@@ -741,6 +755,23 @@ const Subscriptions = () => {
                       ))}
                     </ul>
                   </div>
+
+                  {/* 1-on-1 Professional ADU Consultancy Callout on Paid Plans */}
+                  {p.id !== 'free' && (
+                    <div className="bg-gradient-to-br from-emerald-50 via-teal-50/60 to-white border border-emerald-200/90 rounded-2xl p-4 space-y-2">
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                          <UserCheck className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="text-[11px] font-black uppercase tracking-wider text-emerald-800">
+                          1-on-1 Professional ADU Consultancy
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-700 font-medium leading-relaxed">
+                        After payment, you&apos;ll receive a <strong>1-on-1 Professional ADU Consultancy</strong> session, a custom <strong>Professional Feasibility Report</strong>, and a dedicated ADU specialist follow-up within <strong>24–48 hours</strong>.
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Upgrade Button */}

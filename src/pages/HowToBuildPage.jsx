@@ -95,9 +95,9 @@ const HowToBuildPage = () => {
             animate={{ opacity: 1, y: 0 }}
             className="max-w-3xl"
           >
-            <h1 className="text-4xl sm:text-6xl font-extrabold mb-6">How to Build an ADU</h1>
+            <h1 className="text-4xl sm:text-6xl font-extrabold mb-6">ADU Build Process</h1>
             <p className="text-xl text-slate-300 leading-relaxed">
-              A comprehensive step-by-step roadmap to navigating the design, permitting, and construction process without costly mistakes.
+              A comprehensive step-by-step roadmap to navigating research, design, plan check, permitting, and construction without costly mistakes.
             </p>
           </motion.div>
         </div>

@@ -201,7 +201,8 @@ function App() {
         <Route path={ROUTES.STATE_DETAIL} element={<MainLayout><StatePage /></MainLayout>} />
         <Route path={ROUTES.CITY_DETAIL} element={<MainLayout><CityPage /></MainLayout>} />
         <Route path={ROUTES.PROPERTY_CHECKER} element={<MainLayout><PropertyCheckerPage /></MainLayout>} />
-        <Route path={ROUTES.HOW_TO_BUILD} element={<MainLayout><HowToBuildPage /></MainLayout>} />
+        <Route path={ROUTES.BUILD_PROCESS} element={<MainLayout><HowToBuildPage /></MainLayout>} />
+        <Route path="/how-to-build" element={<MainLayout><HowToBuildPage /></MainLayout>} />
         <Route path={ROUTES.DIRECTORY} element={<MainLayout><DirectoryPage /></MainLayout>} />
         <Route path={ROUTES.COSTS} element={<MainLayout><CostLibraryPage /></MainLayout>} />
         <Route path={ROUTES.ALERTS} element={<MainLayout><AlertsPage /></MainLayout>} />

@@ -14,7 +14,9 @@ import {
   Landmark,
   Copy,
   Check,
-  ExternalLink
+  ExternalLink,
+  Sparkles,
+  UserCheck
 } from 'lucide-react';
 
 // Stripe publishable key & payment link from environment
@@ -156,6 +158,37 @@ const CheckoutForm = ({ plan, currentUser, onCancel, onSuccess, onSwitchToManual
           <span className="text-lg font-black text-slate-900">{plan.price}</span>
           <span className="text-[10px] text-slate-400 font-bold block">/month</span>
         </div>
+      </div>
+
+      {/* Professional ADU Consultancy Value Callout */}
+      <div className="bg-gradient-to-br from-emerald-50 via-teal-50/60 to-white border border-emerald-200/90 rounded-2xl p-4 space-y-2 shadow-xs">
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <UserCheck className="w-4 h-4" />
+          </div>
+          <div>
+            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 block leading-none mb-0.5">
+              Included With Your Payment
+            </span>
+            <h6 className="text-xs font-extrabold text-slate-900">
+              1-on-1 Professional ADU Consultancy
+            </h6>
+          </div>
+        </div>
+        <ul className="space-y-1 text-[11px] text-slate-700 font-medium pl-1">
+          <li className="flex items-start gap-1.5">
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+            <span><strong>1-on-1 ADU Consultancy</strong> tailored to your property &amp; goals</span>
+          </li>
+          <li className="flex items-start gap-1.5">
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+            <span><strong>Professional Feasibility Report</strong> with zoning &amp; budget insights</span>
+          </li>
+          <li className="flex items-start gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+            <span>An ADU specialist will follow up with you within <strong>24–48 hours</strong></span>
+          </li>
+        </ul>
       </div>
 
       {/* ── READY-MADE STRIPE CHECKOUT PAGE OPTION ── */}

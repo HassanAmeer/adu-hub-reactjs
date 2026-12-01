@@ -46,7 +46,7 @@ export const ADMIN_NAV_ITEMS = [
     children: [
       { to: '/super/costs', label: 'Cost Library' },
       { to: '/super/checker', label: 'Property Checker' },
-      { to: '/super/steps', label: 'How to Build' },
+      { to: '/super/steps', label: 'Build Process' },
       { to: '/super/resources', label: 'Resources Manager' }
     ]
   },
@@ -76,7 +76,7 @@ export const PUBLIC_NAV_LINKS = [
   { name: 'Home', path: '/' },
   { name: 'States', path: '/states' },
   { name: 'Property Checker', path: '/property-checker' },
-  { name: 'How to Build', path: '/how-to-build' },
+  { name: 'Build Process', path: '/build-process' },
   { name: 'Directory', path: '/directory' },
   { name: 'Costs', path: '/costs' },
 ];

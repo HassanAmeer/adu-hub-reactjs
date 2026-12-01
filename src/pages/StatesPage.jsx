@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Search, MapPin, ChevronRight, Info, Building2, ShieldCheck, Globe } from 'lucide-react';
 import { dbService } from '../services/dbService';
+import StateSilhouette from '../components/shared/StateSilhouette';
 
 const StatesPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -144,8 +145,8 @@ const StatesPage = () => {
                     
                     <div className="relative z-10">
                       <div className="flex justify-between items-start mb-6">
-                        <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-white text-2xl font-bold group-hover:bg-secondary transition-colors">
-                          {state.name.substring(0, 2).toUpperCase()}
+                        <div className="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-secondary group-hover:bg-secondary group-hover:text-white transition-all shadow-inner p-2.5">
+                          <StateSilhouette stateName={state.name} stateId={state.id} className="w-full h-full" />
                         </div>
                         <span className={`badge ${
                           state.status === 'Allowed' ? 'badge-allowed' : 'badge-restricted'

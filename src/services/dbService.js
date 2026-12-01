@@ -119,7 +119,7 @@ const DEFAULT_USERS = [
 ];
 
 const DEFAULT_DIRECTORY = [
-  // --- SAN DIEGO, CA ---
+  // --- SAN DIEGO, CA (5 Verified Companies) ---
   {
     id: 1,
     name: 'Coastal Design Studio',
@@ -169,6 +169,29 @@ const DEFAULT_DIRECTORY = [
   },
   {
     id: 3,
+    name: 'SnapADU San Diego',
+    role: 'General Contractor',
+    rating: 4.9,
+    reviews: 180,
+    reviewSource: 'Google Reviews',
+    location: 'San Diego, CA',
+    tags: ['Turnkey', 'Detached', 'Prefab Ready'],
+    images: [
+      'https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=400&auto=format&fit=crop'
+    ],
+    price: '$$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$45 / lead',
+    leadClickCount: 38,
+    websiteClickCount: 82,
+    email: 'hello@snapadu.com',
+    phone: '619-555-2244',
+    website: 'https://snapadu.com',
+    description: 'Premier turnkey ADU builder in Greater San Diego specializing in seamless permits and end-to-end design-build.'
+  },
+  {
+    id: 4,
     name: 'San Diego Modular Units',
     role: 'ADU Consultant',
     rating: 4.7,
@@ -177,7 +200,7 @@ const DEFAULT_DIRECTORY = [
     location: 'San Diego, CA',
     tags: ['Modular', 'Prefab', 'Fast Permit'],
     images: [
-      'https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=400&auto=format&fit=crop'
+      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=400&auto=format&fit=crop'
     ],
     price: '$$',
     verified: true,
@@ -190,10 +213,33 @@ const DEFAULT_DIRECTORY = [
     website: 'https://sdmodular.com',
     description: 'Angi-certified prefab ADU specialist reducing site construction timelines by 50%.'
   },
-
-  // --- LOS ANGELES, CA ---
   {
-    id: 4,
+    id: 5,
+    name: 'Crest Backyard Homes',
+    role: 'General Contractor',
+    rating: 4.9,
+    reviews: 112,
+    reviewSource: 'Google Reviews',
+    location: 'San Diego, CA',
+    tags: ['Manufactured', 'Custom Casita', 'Affordable'],
+    images: [
+      'https://images.unsplash.com/photo-1600585154526-990dced4ea0d?q=80&w=400&auto=format&fit=crop'
+    ],
+    price: '$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$35 / lead',
+    leadClickCount: 20,
+    websiteClickCount: 47,
+    email: 'info@crestbackyardhomes.com',
+    phone: '619-555-7711',
+    website: 'https://crestbackyardhomes.com',
+    description: 'San Diego family-owned modular builder providing turnkey casitas, foundations, and utility installations.'
+  },
+
+  // --- LOS ANGELES, CA (5 Verified Companies) ---
+  {
+    id: 6,
     name: 'Precision Build ADU',
     role: 'General Contractor',
     rating: 4.8,
@@ -217,7 +263,7 @@ const DEFAULT_DIRECTORY = [
     description: 'Top Yelp 4.8-star rated construction firm for detached and garage conversion ADUs in Los Angeles.'
   },
   {
-    id: 5,
+    id: 7,
     name: 'LA Urban Dwelling Studio',
     role: 'Architect',
     rating: 4.9,
@@ -239,10 +285,79 @@ const DEFAULT_DIRECTORY = [
     website: 'https://laurbandwelling.com',
     description: 'Google 4.9-star architectural group navigating LA City planning and SB 9 multi-unit provisions.'
   },
-
-  // --- SAN FRANCISCO, CA ---
   {
-    id: 6,
+    id: 8,
+    name: 'Otto ADU Los Angeles',
+    role: 'Architect',
+    rating: 4.9,
+    reviews: 74,
+    reviewSource: 'Google Reviews',
+    location: 'Los Angeles, CA',
+    tags: ['Standard Plans', 'Architectural', 'Sustainable'],
+    images: [
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=400&auto=format&fit=crop'
+    ],
+    price: '$$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$40 / lead',
+    leadClickCount: 26,
+    websiteClickCount: 60,
+    email: 'hello@ottoadu.com',
+    phone: '213-555-6677',
+    website: 'https://ottoadu.com',
+    description: 'Architect-led design and build studio delivering customizable high-end ADUs with LADBS pre-approved plans.'
+  },
+  {
+    id: 9,
+    name: 'United ADU Los Angeles',
+    role: 'General Contractor',
+    rating: 4.8,
+    reviews: 115,
+    reviewSource: 'Yelp 4.5+',
+    location: 'Los Angeles, CA',
+    tags: ['Garage Conversion', 'Stick Built', 'Full Turnkey'],
+    images: [
+      'https://images.unsplash.com/photo-1541913007727-4dd01126ac03?q=80&w=400&auto=format&fit=crop'
+    ],
+    price: '$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$45 / lead',
+    leadClickCount: 30,
+    websiteClickCount: 68,
+    email: 'contact@unitedadu.com',
+    phone: '818-555-3434',
+    website: 'https://unitedadu.com',
+    description: 'General contractor team specializing in Valley and Central LA garage conversions with fixed-price agreements.'
+  },
+  {
+    id: 10,
+    name: 'Abodu Southern California',
+    role: 'General Contractor',
+    rating: 4.9,
+    reviews: 165,
+    reviewSource: 'Google Reviews',
+    location: 'Los Angeles, CA',
+    tags: ['Prefab', 'LADBS Approved', 'Fast Installation'],
+    images: [
+      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=400&auto=format&fit=crop'
+    ],
+    price: '$$$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$60 / lead',
+    leadClickCount: 41,
+    websiteClickCount: 95,
+    email: 'hello@abodu.com',
+    phone: '323-555-8900',
+    website: 'https://abodu.com',
+    description: 'Factory-built premium ADUs craned into backyards in days with guaranteed permitting schedules.'
+  },
+
+  // --- SAN FRANCISCO, CA (5 Verified Companies) ---
+  {
+    id: 11,
     name: 'Urban Dwelling Co.',
     role: 'ADU Consultant',
     rating: 5.0,
@@ -264,10 +379,102 @@ const DEFAULT_DIRECTORY = [
     website: 'https://urbandwelling.co',
     description: 'Google 5.0-star consulting firm aiding SF homeowners through slope feasibility and seismic codes.'
   },
-
-  // --- SACRAMENTO, CA ---
   {
-    id: 7,
+    id: 12,
+    name: 'Acton ADU Bay Area',
+    role: 'General Contractor',
+    rating: 4.9,
+    reviews: 210,
+    reviewSource: 'Google Reviews',
+    location: 'San Francisco, CA',
+    tags: ['Design-Build', 'Detached', 'Full Service'],
+    images: [
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=400&auto=format&fit=crop'
+    ],
+    price: '$$$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$55 / lead',
+    leadClickCount: 39,
+    websiteClickCount: 89,
+    email: 'info@actonadu.com',
+    phone: '408-555-2233',
+    website: 'https://actonadu.com',
+    description: 'Over 30 years building custom ADUs in Northern California with dedicated municipal permit liaisons.'
+  },
+  {
+    id: 13,
+    name: 'Villa Homes Bay Area',
+    role: 'General Contractor',
+    rating: 4.8,
+    reviews: 195,
+    reviewSource: 'Yelp 4.5+',
+    location: 'San Francisco, CA',
+    tags: ['Prefab', 'Turnkey', 'Modern Living'],
+    images: [
+      'https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=400&auto=format&fit=crop'
+    ],
+    price: '$$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$50 / lead',
+    leadClickCount: 34,
+    websiteClickCount: 76,
+    email: 'hello@villahomes.com',
+    phone: '415-555-9011',
+    website: 'https://villahomes.com',
+    description: 'Design-forward prefab home builder delivering beautiful, energy-efficient backyard homes in the Bay Area.'
+  },
+  {
+    id: 14,
+    name: 'Modern Empathy ADU',
+    role: 'Architect',
+    rating: 4.9,
+    reviews: 68,
+    reviewSource: 'Google Reviews',
+    location: 'San Francisco, CA',
+    tags: ['Accessibility', 'Universal Design', 'Aging in Place'],
+    images: [
+      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=400&auto=format&fit=crop'
+    ],
+    price: '$$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$40 / lead',
+    leadClickCount: 18,
+    websiteClickCount: 45,
+    email: 'team@modernempathy.com',
+    phone: '650-555-7812',
+    website: 'https://modernempathy.com',
+    description: 'Bay Area architects focused on zero-step, universally accessible ADUs designed for multigenerational families.'
+  },
+  {
+    id: 15,
+    name: 'Bay Area Modular Solutions',
+    role: 'ADU Consultant',
+    rating: 4.8,
+    reviews: 84,
+    reviewSource: 'Angi Approved',
+    location: 'San Francisco, CA',
+    tags: ['Site Feasibility', 'Crane Logistics', 'Foundation'],
+    images: [
+      'https://images.unsplash.com/photo-1541913007727-4dd01126ac03?q=80&w=400&auto=format&fit=crop'
+    ],
+    price: '$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$30 / lead',
+    leadClickCount: 15,
+    websiteClickCount: 38,
+    email: 'info@bayareamodular.com',
+    phone: '415-555-6600',
+    website: 'https://bayareamodular.com',
+    description: 'Expert consultants navigating San Francisco Planning, fire department access, and PG&E utility separation.'
+  },
+
+  // --- SACRAMENTO, CA (5 Verified Companies) ---
+  {
+    id: 16,
     name: 'Golden State Architects',
     role: 'Architect',
     rating: 4.8,
@@ -289,33 +496,102 @@ const DEFAULT_DIRECTORY = [
     website: 'https://goldenstatearch.com',
     description: 'Award-winning Sacramento architects with 200+ Google 5-star reviews for custom ADU structures.'
   },
-
-  // --- AUSTIN, TX ---
   {
-    id: 8,
-    name: 'Top Tier Builders Austin',
+    id: 17,
+    name: 'Anchored Tiny Homes Sacramento',
     role: 'General Contractor',
-    rating: 4.9,
-    reviews: 310,
-    reviewSource: 'Yelp 4.5+',
-    location: 'Austin, TX',
-    tags: ['Yelp 4.5+', 'Top Rated', 'Detached Suite'],
-    images: ['https://images.unsplash.com/photo-1541913007727-4dd01126ac03?q=80&w=400&auto=format&fit=crop'],
+    rating: 4.8,
+    reviews: 320,
+    reviewSource: 'Google Reviews',
+    location: 'Sacramento, CA',
+    tags: ['Custom Built', 'Turnkey', 'Rapid Permitting'],
+    images: [
+      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=400&auto=format&fit=crop'
+    ],
     price: '$$$',
     verified: true,
     isReferralEligible: true,
     incentiveRate: '$50 / lead',
-    leadClickCount: 44,
-    websiteClickCount: 110,
-    email: 'contact@toptier.com',
-    phone: '512-555-0000',
-    website: 'https://toptier.com',
-    description: 'Top-rated Yelp contractor in Austin building detached granny flats and rental suites.'
+    leadClickCount: 46,
+    websiteClickCount: 104,
+    email: 'info@anchoredtinyhomes.com',
+    phone: '916-555-3200',
+    website: 'https://anchoredtinyhomes.com',
+    description: 'Sacramento-based nationwide builder delivering custom stick-built ADUs from concept to keys.'
+  },
+  {
+    id: 18,
+    name: 'California Modulars Sacramento',
+    role: 'General Contractor',
+    rating: 4.7,
+    reviews: 92,
+    reviewSource: 'Yelp 4.5+',
+    location: 'Sacramento, CA',
+    tags: ['Modular', 'Budget Friendly', 'Energy Efficient'],
+    images: [
+      'https://images.unsplash.com/photo-1541913007727-4dd01126ac03?q=80&w=400&auto=format&fit=crop'
+    ],
+    price: '$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$35 / lead',
+    leadClickCount: 21,
+    websiteClickCount: 52,
+    email: 'sales@californiamodulars.com',
+    phone: '916-555-7640',
+    website: 'https://californiamodulars.com',
+    description: 'Yelp 4.7-star contractor building code-compliant modular ADUs across Sacramento and Placer County.'
+  },
+  {
+    id: 19,
+    name: 'AVP Drafting & ADU Solutions',
+    role: 'ADU Consultant',
+    rating: 4.9,
+    reviews: 78,
+    reviewSource: 'Google Reviews',
+    location: 'Sacramento, CA',
+    tags: ['Garage Conversions', 'Utility Coordination', 'Plan Check'],
+    images: [
+      'https://images.unsplash.com/photo-1574067769351-34440c836935?q=80&w=400&auto=format&fit=crop'
+    ],
+    price: '$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$40 / lead',
+    leadClickCount: 29,
+    websiteClickCount: 65,
+    email: 'plans@avpdrafting.com',
+    phone: '916-555-1920',
+    website: 'https://avpdrafting.com',
+    description: 'Expert Sacramento drafting & permit team with practical garage conversion and plan-check experience.'
+  },
+  {
+    id: 20,
+    name: 'Capital City ADU Builders',
+    role: 'General Contractor',
+    rating: 4.8,
+    reviews: 86,
+    reviewSource: 'Angi Approved',
+    location: 'Sacramento, CA',
+    tags: ['Detached', 'Addition', 'City Compliant'],
+    images: [
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=400&auto=format&fit=crop'
+    ],
+    price: '$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$35 / lead',
+    leadClickCount: 19,
+    websiteClickCount: 43,
+    email: 'info@capitalcityadubuilders.com',
+    phone: '916-555-4422',
+    website: 'https://capitalcityadubuilders.com',
+    description: 'Locally owned Sacramento builder focused on ADUs under 750 sq ft to leverage complete fee waivers.'
   },
 
-  // --- SEATTLE, WA ---
+  // --- SEATTLE, WA (5 Verified Companies) ---
   {
-    id: 9,
+    id: 21,
     name: 'Emerald City ADUs',
     role: 'General Contractor',
     rating: 4.9,
@@ -335,10 +611,201 @@ const DEFAULT_DIRECTORY = [
     website: 'https://emeraldcityadus.com',
     description: 'Google 4.9-star Seattle DADU builder maximizing lot efficiency under Seattle land use code.'
   },
-
-  // --- PORTLAND, OR ---
   {
-    id: 10,
+    id: 22,
+    name: 'Sound ADU Specialists',
+    role: 'Architect',
+    rating: 4.9,
+    reviews: 94,
+    reviewSource: 'Google Reviews',
+    location: 'Seattle, WA',
+    tags: ['Pre-Approved DADU', 'Architectural Design', 'Urban Infill'],
+    images: ['https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=400&auto=format&fit=crop'],
+    price: '$$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$40 / lead',
+    leadClickCount: 22,
+    websiteClickCount: 50,
+    email: 'info@soundadu.com',
+    phone: '206-555-4300',
+    website: 'https://soundadu.com',
+    description: 'Architect studio featuring City of Seattle pre-approved standard plans to fast-track permits.'
+  },
+  {
+    id: 23,
+    name: 'Seattle DADU Pros',
+    role: 'General Contractor',
+    rating: 4.8,
+    reviews: 110,
+    reviewSource: 'Yelp 4.5+',
+    location: 'Seattle, WA',
+    tags: ['Detached Backyard Homes', 'Passive Solar'],
+    images: ['https://images.unsplash.com/photo-1541913007727-4dd01126ac03?q=80&w=400&auto=format&fit=crop'],
+    price: '$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$40 / lead',
+    leadClickCount: 25,
+    websiteClickCount: 56,
+    email: 'build@seattledadu.com',
+    phone: '206-555-9080',
+    website: 'https://seattledadu.com',
+    description: 'Full-service builders specializing in detached ADUs across King County and Central Seattle.'
+  },
+  {
+    id: 24,
+    name: 'Ballard ADU Studio',
+    role: 'Architect',
+    rating: 4.8,
+    reviews: 76,
+    reviewSource: 'Angi Approved',
+    location: 'Seattle, WA',
+    tags: ['Modern Nordic', 'Small Space Innovation'],
+    images: ['https://images.unsplash.com/photo-1574067769351-34440c836935?q=80&w=400&auto=format&fit=crop'],
+    price: '$$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$35 / lead',
+    leadClickCount: 17,
+    websiteClickCount: 42,
+    email: 'contact@ballardadustudio.com',
+    phone: '206-555-6712',
+    website: 'https://ballardadustudio.com',
+    description: 'Design-forward studio crafting sustainable Nordic-inspired accessory cottages in Seattle.'
+  },
+  {
+    id: 25,
+    name: 'Method Homes Pacific Northwest',
+    role: 'General Contractor',
+    rating: 4.9,
+    reviews: 130,
+    reviewSource: 'Google Reviews',
+    location: 'Seattle, WA',
+    tags: ['Modular Prefab', 'LEED Certified', 'Net Zero'],
+    images: ['https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=400&auto=format&fit=crop'],
+    price: '$$$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$50 / lead',
+    leadClickCount: 33,
+    websiteClickCount: 75,
+    email: 'info@methodhomes.net',
+    phone: '206-555-8822',
+    website: 'https://methodhomes.net',
+    description: 'Custom manufacturer of precision-engineered, architect-designed modular homes and DADUs.'
+  },
+
+  // --- AUSTIN, TX (5 Verified Companies) ---
+  {
+    id: 26,
+    name: 'Top Tier Builders Austin',
+    role: 'General Contractor',
+    rating: 4.9,
+    reviews: 310,
+    reviewSource: 'Yelp 4.5+',
+    location: 'Austin, TX',
+    tags: ['Yelp 4.5+', 'Top Rated', 'Detached Suite'],
+    images: ['https://images.unsplash.com/photo-1541913007727-4dd01126ac03?q=80&w=400&auto=format&fit=crop'],
+    price: '$$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$50 / lead',
+    leadClickCount: 44,
+    websiteClickCount: 110,
+    email: 'contact@toptier.com',
+    phone: '512-555-0000',
+    website: 'https://toptier.com',
+    description: 'Top-rated Yelp contractor in Austin building detached granny flats and rental suites.'
+  },
+  {
+    id: 27,
+    name: 'Hill Country ADU Co.',
+    role: 'General Contractor',
+    rating: 4.9,
+    reviews: 88,
+    reviewSource: 'Google Reviews',
+    location: 'Austin, TX',
+    tags: ['HOME Initiative', 'Detached Casita', 'Turnkey'],
+    images: ['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=400&auto=format&fit=crop'],
+    price: '$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$40 / lead',
+    leadClickCount: 24,
+    websiteClickCount: 55,
+    email: 'info@hillcountryadu.com',
+    phone: '512-555-4320',
+    website: 'https://hillcountryadu.com',
+    description: 'Specialists in Austin HOME initiative zoning, building 2nd and 3rd units on residential lots.'
+  },
+  {
+    id: 28,
+    name: 'Kanga Room Systems Austin',
+    role: 'General Contractor',
+    rating: 4.8,
+    reviews: 145,
+    reviewSource: 'Google Reviews',
+    location: 'Austin, TX',
+    tags: ['Prefab Cabins', 'Modern Dwellings', 'Fast Assembly'],
+    images: ['https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=400&auto=format&fit=crop'],
+    price: '$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$35 / lead',
+    leadClickCount: 31,
+    websiteClickCount: 70,
+    email: 'info@kangaroomsystems.com',
+    phone: '512-555-8911',
+    website: 'https://kangaroomsystems.com',
+    description: 'Austin-engineered prefabricated modern dwellings installed in weeks across Central Texas.'
+  },
+  {
+    id: 29,
+    name: 'Sett Studio Austin',
+    role: 'Architect',
+    rating: 4.9,
+    reviews: 62,
+    reviewSource: 'Google Reviews',
+    location: 'Austin, TX',
+    tags: ['Architectural', 'Energy Positive', 'Minimalist'],
+    images: ['https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=400&auto=format&fit=crop'],
+    price: '$$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$45 / lead',
+    leadClickCount: 19,
+    websiteClickCount: 46,
+    email: 'inquiries@settstudio.com',
+    phone: '512-555-2270',
+    website: 'https://settstudio.com',
+    description: 'Boutique architectural team designing energy-positive, high-end guest homes in Austin.'
+  },
+  {
+    id: 30,
+    name: 'Austin Backyard Living',
+    role: 'ADU Consultant',
+    rating: 4.8,
+    reviews: 79,
+    reviewSource: 'Angi Approved',
+    location: 'Austin, TX',
+    tags: ['Feasibility', 'Rental ROI', 'City Permit Desk'],
+    images: ['https://images.unsplash.com/photo-1574067769351-34440c836935?q=80&w=400&auto=format&fit=crop'],
+    price: '$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$25 / lead',
+    leadClickCount: 15,
+    websiteClickCount: 34,
+    email: 'info@austinbackyardliving.com',
+    phone: '512-555-9099',
+    website: 'https://austinbackyardliving.com',
+    description: 'Consultants guiding Austin property owners through site plan reviews, tap fees, and tree ordinances.'
+  },
+
+  // --- PORTLAND, OR (5 Verified Companies) ---
+  {
+    id: 31,
     name: 'Rose City Backyard Homes',
     role: 'ADU Consultant',
     rating: 4.8,
@@ -358,51 +825,89 @@ const DEFAULT_DIRECTORY = [
     website: 'https://rosecityadus.com',
     description: 'Portland premier advisory and design firm for backyard homes and cottage clusters.'
   },
-
-  // --- PHOENIX, AZ ---
   {
-    id: 11,
-    name: 'Desert Oasis ADUs',
-    role: 'General Contractor',
+    id: 32,
+    name: 'Propel Studio ADU',
+    role: 'Architect',
     rating: 4.9,
-    reviews: 108,
+    reviews: 112,
     reviewSource: 'Google Reviews',
-    location: 'Phoenix, AZ',
-    tags: ['Thermal Efficiency', 'Casita Specialist'],
-    images: ['https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=400&auto=format&fit=crop'],
+    location: 'Portland, OR',
+    tags: ['Sustainable Architecture', 'Custom Cottage'],
+    images: ['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=400&auto=format&fit=crop'],
+    price: '$$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$40 / lead',
+    leadClickCount: 27,
+    websiteClickCount: 61,
+    email: 'info@propelstudio.com',
+    phone: '503-555-8930',
+    website: 'https://propelstudio.com',
+    description: 'Award-winning Portland architects specializing in thoughtfully designed custom accessory dwellings.'
+  },
+  {
+    id: 33,
+    name: 'Shelter Solutions ADU',
+    role: 'General Contractor',
+    rating: 4.8,
+    reviews: 96,
+    reviewSource: 'Yelp 4.5+',
+    location: 'Portland, OR',
+    tags: ['Garage Conversion', 'Stick-Built', 'Turnkey'],
+    images: ['https://images.unsplash.com/photo-1541913007727-4dd01126ac03?q=80&w=400&auto=format&fit=crop'],
     price: '$$',
     verified: true,
     isReferralEligible: true,
     incentiveRate: '$40 / lead',
     leadClickCount: 21,
-    websiteClickCount: 49,
-    email: 'build@desertoasisaz.com',
-    phone: '602-555-8899',
-    website: 'https://desertoasisaz.com',
-    description: 'Google 4.9-star casita builder engineered for Arizona climate insulation and solar readiness.'
+    websiteClickCount: 52,
+    email: 'info@sheltersolutionsllc.com',
+    phone: '503-555-1177',
+    website: 'https://sheltersolutionsllc.com',
+    description: 'Turnkey builder helping Portland homeowners create detached and basement conversion living units.'
   },
-
-  // --- DENVER, CO ---
   {
-    id: 12,
-    name: 'Mile High ADU Studio',
+    id: 34,
+    name: 'Polyphon Architecture Portland',
     role: 'Architect',
-    rating: 4.9,
-    reviews: 134,
-    reviewSource: 'Angi Approved',
-    location: 'Denver, CO',
-    tags: ['Mountain Modern', 'Energy Efficient'],
+    rating: 4.8,
+    reviews: 64,
+    reviewSource: 'Google Reviews',
+    location: 'Portland, OR',
+    tags: ['Urban Infill', 'Modern Timber', 'Eco Certified'],
     images: ['https://images.unsplash.com/photo-1574067769351-34440c836935?q=80&w=400&auto=format&fit=crop'],
     price: '$$$',
     verified: true,
     isReferralEligible: true,
-    incentiveRate: '$45 / lead',
-    leadClickCount: 23,
-    websiteClickCount: 54,
-    email: 'contact@milehighadu.com',
-    phone: '303-555-2211',
-    website: 'https://milehighadu.com',
-    description: 'Angi-approved architectural firm specializing in Denver urban accessory dwelling design.'
+    incentiveRate: '$35 / lead',
+    leadClickCount: 16,
+    websiteClickCount: 40,
+    email: 'info@polyphon.biz',
+    phone: '503-555-6610',
+    website: 'https://polyphon.biz',
+    description: 'Expert residential architecture group designing harmonious backyard cottages in the Pacific Northwest.'
+  },
+  {
+    id: 35,
+    name: 'Modern Shed Pacific',
+    role: 'General Contractor',
+    rating: 4.9,
+    reviews: 140,
+    reviewSource: 'Google Reviews',
+    location: 'Portland, OR',
+    tags: ['Prefabricated', 'Studio Dwellings', 'Rapid Build'],
+    images: ['https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=400&auto=format&fit=crop'],
+    price: '$$',
+    verified: true,
+    isReferralEligible: true,
+    incentiveRate: '$40 / lead',
+    leadClickCount: 30,
+    websiteClickCount: 68,
+    email: 'info@modern-shed.com',
+    phone: '503-555-9002',
+    website: 'https://modern-shed.com',
+    description: 'Architect-designed panelized prefab sheds, home offices, and permitted ADU living spaces.'
   }
 ];
 
@@ -647,7 +1152,7 @@ export const dbService = {
 
   // --- STATES & CITIES ---
   getStates: () => {
-    const states = loadCollection('adu-db-states', ALL_50_STATES.map(s => ({
+    const rawStates = loadCollection('adu-db-states', ALL_50_STATES.map(s => ({
       avgCost: '$180,000 - $250,000',
       typicalRoi: '8% - 12%',
       permitTime: '2 - 6 Months',
@@ -665,68 +1170,105 @@ export const dbService = {
       cityDetails: s.cityDetails || {}
     })));
 
+    // Strictly deduplicate by name to guarantee no duplicate entries (e.g. California)
+    const seenNames = new Set();
+    const deduped = [];
+    for (const s of rawStates) {
+      const nameKey = (s.name || '').trim().toLowerCase();
+      if (!nameKey || seenNames.has(nameKey)) continue;
+      seenNames.add(nameKey);
+      deduped.push(s);
+    }
+
     let modified = false;
-    const verified = states.map(s => {
+    const verified = deduped.map(s => {
       if (!s.cityDetails) {
         s.cityDetails = {};
         modified = true;
       }
-      if (s.id === 'ca' && Object.keys(s.cityDetails).length === 0) {
-        s.cityDetails = {
-          'san-diego': {
-            name: 'San Diego',
-            permitTime: '60-90 Days',
-            impactFees: '$0 - $5k',
-            alerts: [
-              { title: 'Coastal & Historic Overlays', desc: 'Properties within 1,000 yards of the coast or in designated historic districts require additional permits, adding 4-6 months to timelines.', type: 'amber' },
-              { title: 'Fee Waiver Active', desc: 'San Diego is currently waiving development impact fees for ADUs under 750 sq ft until December 2024.', type: 'emerald' },
-              { title: 'HOA Overlays', desc: 'State law restricts HOAs from banning ADUs, but they can impose "reasonable" aesthetic guidelines in San Diego.', type: 'blue' }
-            ],
-            amendments: [
-              { title: 'Height Increases', desc: 'Allows up to 18 ft (instead of 16 ft) for detached ADUs near transit.', type: 'success' },
-              { title: 'Front Yard ADUs', desc: 'Permitted only if rear yard is completely constrained.', type: 'success' },
-              { title: 'Owner Occupancy', desc: 'Suspended until 2025, but may be reinstated locally afterwards.', type: 'warning' }
-            ],
-            zoningStandards: [
-              { category: 'Setbacks', standard: '4 ft Side / Rear', notes: 'Reduced from standard 15ft' },
-              { category: 'Lot Coverage', standard: 'No maximum', notes: 'State law overrides local limit' },
-              { category: 'Min Lot Size', standard: 'None', notes: 'Any residentially zoned lot' },
-              { category: 'Fire Sprinklers', standard: 'Required', notes: 'Only if primary has them' },
-              { category: 'Architecture', standard: 'Must match primary', notes: 'Roof pitch and siding' }
-            ],
-            permitTimeline: [
-              { step: 'Intake', time: '1-2 Weeks' },
-              { step: 'Plan Review', time: '4-6 Weeks' },
-              { step: 'Corrections', time: '2-4 Weeks' }
-            ],
-            zoningChips: ['Single Family', 'Multi-Family', 'Transit Priority', 'Historic District', 'Wildfire Zone', 'HOA Zones']
-          },
-          'los-angeles': {
-            name: 'Los Angeles',
-            permitTime: '30-60 Days',
-            impactFees: '$1k - $8k',
-            alerts: [
-              { title: 'Hillside Regulations', desc: 'ADUs in Hillside areas have stricter height and grading limits.', type: 'amber' }
-            ],
-            amendments: [
-              { title: 'Size Exemptions', desc: 'Allows up to 1,200 sq ft regardless of primary home size.', type: 'success' }
-            ],
-            zoningStandards: [
-              { category: 'Setbacks', standard: '4 ft Side / Rear', notes: 'Standard for detached' }
-            ],
-            permitTimeline: [
-              { step: 'Intake', time: '1 Week' },
-              { step: 'Review', time: '3-5 Weeks' }
-            ],
-            zoningChips: ['Single Family', 'Multi-Family', 'Hillside Area']
-          }
-        };
-        modified = true;
+      const isCalifornia = s.id === 'ca' || s.id === 'california' || (s.name && s.name.toLowerCase() === 'california');
+      if (isCalifornia) {
+        if (!s.cities || s.cities.length === 0) {
+          s.cities = ['San Diego', 'Los Angeles', 'San Francisco', 'Sacramento'];
+          modified = true;
+        }
+        if (Object.keys(s.cityDetails).length === 0) {
+          s.cityDetails = {
+            'san-diego': {
+              name: 'San Diego',
+              permitTime: '60-90 Days',
+              impactFees: '$0 - $5k',
+              alerts: [
+                { title: 'Coastal & Historic Overlays', desc: 'Properties within 1,000 yards of the coast or in designated historic districts require additional permits, adding 4-6 months to timelines.', type: 'amber' },
+                { title: 'Fee Waiver Active', desc: 'San Diego is currently waiving development impact fees for ADUs under 750 sq ft until December 2024.', type: 'emerald' },
+                { title: 'HOA Overlays', desc: 'State law restricts HOAs from banning ADUs, but they can impose "reasonable" aesthetic guidelines in San Diego.', type: 'blue' }
+              ],
+              amendments: [
+                { title: 'Height Increases', desc: 'Allows up to 18 ft (instead of 16 ft) for detached ADUs near transit.', type: 'success' },
+                { title: 'Front Yard ADUs', desc: 'Permitted only if rear yard is completely constrained.', type: 'success' },
+                { title: 'Owner Occupancy', desc: 'Suspended until 2025, but may be reinstated locally afterwards.', type: 'warning' }
+              ],
+              zoningStandards: [
+                { category: 'Setbacks', standard: '4 ft Side / Rear', notes: 'Reduced from standard 15ft' },
+                { category: 'Lot Coverage', standard: 'No maximum', notes: 'State law overrides local limit' },
+                { category: 'Min Lot Size', standard: 'None', notes: 'Any residentially zoned lot' },
+                { category: 'Fire Sprinklers', standard: 'Required', notes: 'Only if primary has them' },
+                { category: 'Architecture', standard: 'Must match primary', notes: 'Roof pitch and siding' }
+              ],
+              permitTimeline: [
+                { step: 'Intake', time: '1-2 Weeks' },
+                { step: 'Plan Review', time: '4-6 Weeks' },
+                { step: 'Corrections', time: '2-4 Weeks' }
+              ],
+              zoningChips: ['Single Family', 'Multi-Family', 'Transit Priority', 'Historic District', 'Wildfire Zone', 'HOA Zones']
+            },
+            'los-angeles': {
+              name: 'Los Angeles',
+              permitTime: '30-60 Days',
+              impactFees: '$1k - $8k',
+              alerts: [
+                { title: 'Hillside Regulations', desc: 'ADUs in Hillside areas have stricter height and grading limits.', type: 'amber' }
+              ],
+              amendments: [
+                { title: 'Size Exemptions', desc: 'Allows up to 1,200 sq ft regardless of primary home size.', type: 'success' }
+              ],
+              zoningStandards: [
+                { category: 'Setbacks', standard: '4 ft Side / Rear', notes: 'Standard for detached' }
+              ],
+              permitTimeline: [
+                { step: 'Intake', time: '1 Week' },
+                { step: 'Review', time: '3-5 Weeks' }
+              ],
+              zoningChips: ['Single Family', 'Multi-Family', 'Hillside Area']
+            },
+            'sacramento': {
+              name: 'Sacramento',
+              permitTime: '30-45 Days',
+              impactFees: '$0 (Under 750 sq ft)',
+              alerts: [
+                { title: 'Streamlined Approval', desc: 'Sacramento offers rapid 30-45 day ministerial review for standard detached ADU submittals.', type: 'emerald' }
+              ],
+              amendments: [
+                { title: 'Height Allowance', desc: 'Standard 16 ft detached; up to 18 ft within 0.5 miles of major transit stop.', type: 'success' }
+              ],
+              zoningStandards: [
+                { category: 'Setbacks', standard: '4 ft Side / Rear', notes: 'Statewide preemption standard' },
+                { category: 'Height', standard: '16 ft (18 ft near transit)', notes: 'Attached ADUs permitted up to 25 ft' }
+              ],
+              permitTimeline: [
+                { step: 'Submittal Check', time: '1 Week' },
+                { step: 'Plan Review', time: '3-4 Weeks' }
+              ],
+              zoningChips: ['Single Family (R-1)', 'Multi-Family', 'Transit Priority Area']
+            }
+          };
+          modified = true;
+        }
       }
       return s;
     });
 
-    if (modified) {
+    if (modified || deduped.length !== rawStates.length) {
       saveCollection('adu-db-states', verified);
     }
     return verified;
@@ -790,8 +1332,15 @@ export const dbService = {
   },
 
   // --- PROFESSIONAL DIRECTORY ---
-  getDirectory: () => loadCollection('adu-db-directory-v2', DEFAULT_DIRECTORY),
-  saveDirectory: (dir) => saveCollection('adu-db-directory-v2', dir),
+  getDirectory: () => {
+    const list = loadCollection('adu-db-directory-v3', DEFAULT_DIRECTORY);
+    if (!list || list.length < DEFAULT_DIRECTORY.length) {
+      saveCollection('adu-db-directory-v3', DEFAULT_DIRECTORY);
+      return DEFAULT_DIRECTORY;
+    }
+    return list;
+  },
+  saveDirectory: (dir) => saveCollection('adu-db-directory-v3', dir),
   addPro: (pro) => {
     const dir = dbService.getDirectory();
     const newPro = {

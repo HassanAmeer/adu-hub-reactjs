@@ -41,7 +41,7 @@ const Footer = () => {
           <div>
             <h4 className="font-bold text-slate-900 mb-6">Resources</h4>
             <ul className="space-y-4 text-sm text-slate-500">
-              <li><Link to={ROUTES.HOW_TO_BUILD} className="hover:text-secondary">How to Build</Link></li>
+              <li><Link to={ROUTES.BUILD_PROCESS} className="hover:text-secondary">Build Process</Link></li>
               <li><Link to="/state/california" className="hover:text-secondary">California Laws</Link></li>
               <li><Link to={ROUTES.FAQ} className="hover:text-secondary">FAQ</Link></li>
               <li><Link to={ROUTES.BLOG} className="hover:text-secondary">Blog</Link></li>

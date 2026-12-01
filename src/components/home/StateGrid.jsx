@@ -7,6 +7,7 @@ import { states } from '../../data/mockData';
 import { ArrowRight, ChevronRight, X, Send, CheckCircle, Bell } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import StateSilhouette from '../shared/StateSilhouette';
 
 const StateGrid = () => {
   const { currentUser } = useAuth();
@@ -65,12 +66,12 @@ const StateGrid = () => {
               className="bg-white p-6 rounded-2xl border border-border hover:shadow-soft transition-all group"
             >
               <div className="flex justify-between items-start mb-6">
+                <div className="w-12 h-12 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-secondary group-hover:bg-secondary group-hover:text-white transition-all shadow-inner p-2">
+                  <StateSilhouette stateName={state.name} stateId={state.id} className="w-full h-full" />
+                </div>
                 <span className={`badge ${state.status === 'Allowed' ? 'badge-allowed' : 'badge-conditional'}`}>
                   {state.status}
                 </span>
-                <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-secondary group-hover:text-white transition-colors">
-                  <ChevronRight className="w-5 h-5" />
-                </div>
               </div>
               <h3 className="text-xl font-bold text-primary mb-2">{state.name}</h3>
               <p className="text-slate-500 text-sm">{state.cities.length} major cities tracked</p>
