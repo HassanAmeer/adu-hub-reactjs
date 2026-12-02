@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { propertyService, SAMPLE_SUGGESTIONS } from '../../services/propertyService';
+import { propertyService, SAMPLE_SUGGESTIONS, US_STATES } from '../../services/propertyService';
 import { ROUTES } from '../../config';
 import InteractiveParcelMap from '../shared/InteractiveParcelMap';
 
@@ -255,10 +255,11 @@ export const PropertyCapabilityPanel = () => {
                 onChange={(e) => setSelectedState(e.target.value)}
                 className="w-full px-3 py-3 bg-white/15 border border-white/20 rounded-xl text-white text-sm font-medium outline-none focus:border-secondary transition-all"
               >
-                <option value="California" className="text-slate-900">California</option>
-                <option value="Washington" className="text-slate-900">Washington</option>
-                <option value="Texas" className="text-slate-900">Texas</option>
-                <option value="Oregon" className="text-slate-900">Oregon</option>
+                {US_STATES.map((st) => (
+                  <option key={st.code} value={st.name} className="text-slate-900">
+                    {st.name}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -327,10 +328,11 @@ export const PropertyCapabilityPanel = () => {
                 onChange={(e) => setSelectedState(e.target.value)}
                 className="w-full px-3 py-3 bg-white/15 border border-white/20 rounded-xl text-white text-sm font-medium outline-none focus:border-secondary transition-all"
               >
-                <option value="California" className="text-slate-900">California</option>
-                <option value="Washington" className="text-slate-900">Washington</option>
-                <option value="Texas" className="text-slate-900">Texas</option>
-                <option value="Oregon" className="text-slate-900">Oregon</option>
+                {US_STATES.map((st) => (
+                  <option key={st.code} value={st.name} className="text-slate-900">
+                    {st.name}
+                  </option>
+                ))}
               </select>
             </div>
           </div>

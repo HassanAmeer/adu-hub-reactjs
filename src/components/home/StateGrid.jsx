@@ -65,11 +65,11 @@ const StateGrid = () => {
               to={`/state/${state.name.toLowerCase()}`}
               className="bg-white p-6 rounded-2xl border border-border hover:shadow-soft transition-all group"
             >
-              <div className="flex justify-between items-start mb-6">
-                <div className="w-12 h-12 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-secondary group-hover:bg-secondary group-hover:text-white transition-all shadow-inner p-2">
-                  <StateSilhouette stateName={state.name} stateId={state.id} className="w-full h-full" />
+              <div className="flex justify-between items-center mb-6 gap-3">
+                <div className="w-12 h-12 shrink-0 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-secondary group-hover:bg-secondary group-hover:text-white transition-all shadow-inner p-2.5">
+                  <StateSilhouette stateName={state.name} stateId={state.id} className="w-7 h-7 block" />
                 </div>
-                <span className={`badge ${state.status === 'Allowed' ? 'badge-allowed' : 'badge-conditional'}`}>
+                <span className={`badge shrink-0 ${state.status === 'Allowed' ? 'badge-allowed' : 'badge-conditional'}`}>
                   {state.status}
                 </span>
               </div>

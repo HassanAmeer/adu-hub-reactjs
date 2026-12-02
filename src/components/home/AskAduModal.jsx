@@ -13,6 +13,58 @@ import {
 } from 'lucide-react';
 import { geminiSearchService } from '../../services/geminiSearchService';
 
+const renderInlineBold = (text) => {
+  const parts = String(text || '').split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={i} className="font-bold text-primary">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <React.Fragment key={i}>{part.replace(/\*\*/g, '')}</React.Fragment>;
+  });
+};
+
+const renderFormattedAnswer = (answer) => {
+  const lines = String(answer || '').split('\n');
+  return (
+    <div className="space-y-2.5">
+      {lines.map((rawLine, idx) => {
+        const line = rawLine.trim();
+        if (!line) return <div key={idx} className="h-1" />;
+
+        const bulletMatch = line.match(/^[•\-*]\s+(.*)$/);
+        if (bulletMatch) {
+          return (
+            <div key={idx} className="flex items-start gap-2.5 pl-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-secondary mt-2 flex-shrink-0" />
+              <p className="text-slate-700 leading-relaxed">{renderInlineBold(bulletMatch[1])}</p>
+            </div>
+          );
+        }
+
+        const numMatch = line.match(/^(\d+\.)\s+(.*)$/);
+        if (numMatch) {
+          return (
+            <div key={idx} className="flex items-start gap-2 pl-1">
+              <span className="font-bold text-secondary flex-shrink-0">{numMatch[1]}</span>
+              <p className="text-slate-700 leading-relaxed">{renderInlineBold(numMatch[2])}</p>
+            </div>
+          );
+        }
+
+        return (
+          <p key={idx} className="text-slate-700 leading-relaxed">
+            {renderInlineBold(line)}
+          </p>
+        );
+      })}
+    </div>
+  );
+};
+
 export const POPULAR_QUESTIONS = [
   'What is the ADU height limit in Sacramento?',
   'Can my mother-in-law live there with 2 dogs?',
@@ -261,8 +313,8 @@ export const AskAduModal = ({ isOpen, onClose, initialQuery = '' }) => {
                       )}
 
                       {/* Detailed Answer */}
-                      <div className="bg-slate-50/70 border border-slate-100 rounded-2xl p-5 sm:p-6 text-slate-700 text-sm sm:text-base leading-relaxed whitespace-pre-line">
-                        {res.answer}
+                      <div className="bg-slate-50/70 border border-slate-100 rounded-2xl p-5 sm:p-6 text-slate-700 text-sm sm:text-base leading-relaxed">
+                        {renderFormattedAnswer(res.answer)}
                       </div>
 
                       {/* Official Source Citations */}

@@ -160,12 +160,13 @@ export const StateSilhouette = ({
     return (
       <svg
         viewBox={stateData.viewBox || '0 0 100 100'}
-        className={className}
+        preserveAspectRatio="xMidYMid meet"
+        className={`block ${className}`}
         fill={color}
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
       >
-        <path d={stateData.d} fillRule="evenodd" />
+        <path d={stateData.d} fillRule="evenodd" stroke={color} strokeWidth="2" strokeLinejoin="round" />
       </svg>
     );
   }

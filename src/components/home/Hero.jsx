@@ -96,7 +96,7 @@ const Hero = () => {
                     type="submit"
                     className="m-1.5 sm:m-2 bg-secondary hover:bg-emerald-500 text-white font-bold px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl transition-all duration-200 flex items-center gap-1.5 sm:gap-2 shadow-md text-xs sm:text-sm whitespace-nowrap"
                   >
-                    <span>Ask AI</span>
+                    <span>Search</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>

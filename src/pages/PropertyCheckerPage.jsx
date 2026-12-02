@@ -30,7 +30,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { dbService } from '../services/dbService';
-import { propertyService } from '../services/propertyService';
+import { propertyService, US_STATES } from '../services/propertyService';
 import Skeleton from '../components/common/Skeleton';
 import InteractiveParcelMap from '../components/shared/InteractiveParcelMap';
 import ProfessionalReportModal from '../components/shared/ProfessionalReportModal';
@@ -80,7 +80,20 @@ const PropertyCheckerPage = () => {
   const [proSubmitted, setProSubmitted] = useState(false);
 
   useEffect(() => {
-    const loaded = dbService.getStates();
+    const dbLoaded = dbService.getStates();
+    const mergedStates = US_STATES.map((us) => {
+      const existing = dbLoaded.find(
+        (s) => s.id?.toLowerCase() === us.code.toLowerCase() || s.name?.toLowerCase() === us.name.toLowerCase()
+      );
+      if (existing) return existing;
+      return {
+        id: us.code.toLowerCase(),
+        name: us.name,
+        cities: [us.defaultCity],
+        rules: []
+      };
+    });
+    const loaded = mergedStates;
     setStates(loaded);
     if (loaded.length > 0) {
       const defaultState = loaded.find(s => s.id === 'ca' || s.name.toLowerCase() === 'california') || loaded[0];

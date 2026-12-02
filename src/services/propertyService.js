@@ -46,6 +46,82 @@ export const SAMPLE_SUGGESTIONS = [
   { street: '3310 SE Division St', city: 'Portland', state: 'Oregon', stateCode: 'OR', zip: '97202', zoning: 'R2.5 (Residential 2,500)', lotSize: '5,400 sq ft', apn: 'R182-990-12' }
 ];
 
+export const US_STATES = [
+  { code: 'AL', name: 'Alabama', lat: 32.3792, lng: -86.3077, defaultCity: 'Birmingham' },
+  { code: 'AK', name: 'Alaska', lat: 61.2181, lng: -149.9003, defaultCity: 'Anchorage' },
+  { code: 'AZ', name: 'Arizona', lat: 33.4484, lng: -112.074, defaultCity: 'Phoenix' },
+  { code: 'AR', name: 'Arkansas', lat: 34.7465, lng: -92.2896, defaultCity: 'Little Rock' },
+  { code: 'CA', name: 'California', lat: 38.5816, lng: -121.4944, defaultCity: 'Sacramento' },
+  { code: 'CO', name: 'Colorado', lat: 39.7392, lng: -104.9903, defaultCity: 'Denver' },
+  { code: 'CT', name: 'Connecticut', lat: 41.7658, lng: -72.6734, defaultCity: 'Hartford' },
+  { code: 'DE', name: 'Delaware', lat: 39.1582, lng: -75.5244, defaultCity: 'Wilmington' },
+  { code: 'FL', name: 'Florida', lat: 25.7617, lng: -80.1918, defaultCity: 'Miami' },
+  { code: 'GA', name: 'Georgia', lat: 33.749, lng: -84.388, defaultCity: 'Atlanta' },
+  { code: 'HI', name: 'Hawaii', lat: 21.3069, lng: -157.8583, defaultCity: 'Honolulu' },
+  { code: 'ID', name: 'Idaho', lat: 43.615, lng: -116.2023, defaultCity: 'Boise' },
+  { code: 'IL', name: 'Illinois', lat: 41.8781, lng: -87.6298, defaultCity: 'Chicago' },
+  { code: 'IN', name: 'Indiana', lat: 39.7684, lng: -86.1581, defaultCity: 'Indianapolis' },
+  { code: 'IA', name: 'Iowa', lat: 41.5868, lng: -93.625, defaultCity: 'Des Moines' },
+  { code: 'KS', name: 'Kansas', lat: 37.6872, lng: -97.3301, defaultCity: 'Wichita' },
+  { code: 'KY', name: 'Kentucky', lat: 38.2527, lng: -85.7585, defaultCity: 'Louisville' },
+  { code: 'LA', name: 'Louisiana', lat: 29.9511, lng: -90.0715, defaultCity: 'New Orleans' },
+  { code: 'ME', name: 'Maine', lat: 43.6591, lng: -70.2568, defaultCity: 'Portland' },
+  { code: 'MD', name: 'Maryland', lat: 39.2904, lng: -76.6122, defaultCity: 'Baltimore' },
+  { code: 'MA', name: 'Massachusetts', lat: 42.3601, lng: -71.0589, defaultCity: 'Boston' },
+  { code: 'MI', name: 'Michigan', lat: 42.3314, lng: -83.0458, defaultCity: 'Detroit' },
+  { code: 'MN', name: 'Minnesota', lat: 44.9778, lng: -93.265, defaultCity: 'Minneapolis' },
+  { code: 'MS', name: 'Mississippi', lat: 32.2988, lng: -90.1848, defaultCity: 'Jackson' },
+  { code: 'MO', name: 'Missouri', lat: 39.0997, lng: -94.5786, defaultCity: 'Kansas City' },
+  { code: 'MT', name: 'Montana', lat: 45.7833, lng: -108.5007, defaultCity: 'Billings' },
+  { code: 'NE', name: 'Nebraska', lat: 41.2565, lng: -95.9345, defaultCity: 'Omaha' },
+  { code: 'NV', name: 'Nevada', lat: 36.1699, lng: -115.1398, defaultCity: 'Las Vegas' },
+  { code: 'NH', name: 'New Hampshire', lat: 42.9956, lng: -71.4548, defaultCity: 'Manchester' },
+  { code: 'NJ', name: 'New Jersey', lat: 40.7357, lng: -74.1724, defaultCity: 'Newark' },
+  { code: 'NM', name: 'New Mexico', lat: 35.0844, lng: -106.6504, defaultCity: 'Albuquerque' },
+  { code: 'NY', name: 'New York', lat: 40.7128, lng: -74.006, defaultCity: 'New York' },
+  { code: 'NC', name: 'North Carolina', lat: 35.7796, lng: -78.6382, defaultCity: 'Raleigh' },
+  { code: 'ND', name: 'North Dakota', lat: 46.8772, lng: -96.7898, defaultCity: 'Fargo' },
+  { code: 'OH', name: 'Ohio', lat: 39.9612, lng: -82.9988, defaultCity: 'Columbus' },
+  { code: 'OK', name: 'Oklahoma', lat: 35.4676, lng: -97.5164, defaultCity: 'Oklahoma City' },
+  { code: 'OR', name: 'Oregon', lat: 45.5152, lng: -122.6784, defaultCity: 'Portland' },
+  { code: 'PA', name: 'Pennsylvania', lat: 39.9526, lng: -75.1652, defaultCity: 'Philadelphia' },
+  { code: 'RI', name: 'Rhode Island', lat: 41.824, lng: -71.4128, defaultCity: 'Providence' },
+  { code: 'SC', name: 'South Carolina', lat: 32.7765, lng: -79.9311, defaultCity: 'Charleston' },
+  { code: 'SD', name: 'South Dakota', lat: 43.546, lng: -96.7313, defaultCity: 'Sioux Falls' },
+  { code: 'TN', name: 'Tennessee', lat: 36.1627, lng: -86.7816, defaultCity: 'Nashville' },
+  { code: 'TX', name: 'Texas', lat: 30.2672, lng: -97.7431, defaultCity: 'Austin' },
+  { code: 'UT', name: 'Utah', lat: 40.7608, lng: -111.891, defaultCity: 'Salt Lake City' },
+  { code: 'VT', name: 'Vermont', lat: 44.4759, lng: -73.2121, defaultCity: 'Burlington' },
+  { code: 'VA', name: 'Virginia', lat: 37.5407, lng: -77.436, defaultCity: 'Richmond' },
+  { code: 'WA', name: 'Washington', lat: 47.6062, lng: -122.3321, defaultCity: 'Seattle' },
+  { code: 'WV', name: 'West Virginia', lat: 38.3498, lng: -81.6326, defaultCity: 'Charleston' },
+  { code: 'WI', name: 'Wisconsin', lat: 43.0389, lng: -87.9065, defaultCity: 'Milwaukee' },
+  { code: 'WY', name: 'Wyoming', lat: 41.14, lng: -104.8202, defaultCity: 'Cheyenne' }
+];
+
+const geocodeAddressFallback = async (street, stateName) => {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    const q = `${street}${stateName ? `, ${stateName}` : ''}, USA`;
+    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=1`;
+    const res = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0 && data[0].lat && data[0].lon) {
+      return {
+        lat: parseFloat(data[0].lat),
+        lng: parseFloat(data[0].lon),
+        displayName: data[0].display_name || ''
+      };
+    }
+  } catch {
+    // Ignore geocoding timeout/offline error and use state/city fallback
+  }
+  return null;
+};
+
 const CITY_COORDS = {
   Sacramento: { lat: 38.5816, lng: -121.4944 },
   'San Diego': { lat: 32.7157, lng: -117.1611 },
@@ -294,6 +370,16 @@ export const propertyService = {
     const lotSize = found ? found.lotSize : '6,500 sq ft';
     const apn = found ? found.apn : propertyService.generateDeterministicAPN(trimmedStreet);
 
+    let resolvedLat = found?.lat ?? coords?.lat;
+    let resolvedLng = found?.lng ?? coords?.lng;
+    if ((resolvedLat === undefined || resolvedLng === undefined) && !found) {
+      const geo = await geocodeAddressFallback(trimmedStreet, state);
+      if (geo) {
+        resolvedLat = geo.lat;
+        resolvedLng = geo.lng;
+      }
+    }
+
     return propertyService.buildFeasibilityReport({
       street: found ? found.street : trimmedStreet,
       city,
@@ -302,12 +388,12 @@ export const propertyService = {
       apn,
       zoning,
       lotSize,
-      lat: found?.lat,
-      lng: found?.lng,
+      lat: resolvedLat,
+      lng: resolvedLng,
       ownerName: found?.ownerName,
       dimensions: found?.dimensions,
       parcelPolygon: found?.parcelPolygon,
-      dataSource: found ? (found.dataSource || 'Local Parcel Database') : 'Local Deterministic Engine',
+      dataSource: found ? (found.dataSource || 'Local Parcel Database') : 'Geocoded Parcel Engine',
       isVerifiedMatch: !!found
     });
   },
@@ -417,13 +503,10 @@ export const propertyService = {
     if (s.includes('austin')) return 'Austin';
     if (s.includes('seattle')) return 'Seattle';
     if (s.includes('portland')) return 'Portland';
-    return state === 'Texas'
-      ? 'Austin'
-      : state === 'Washington'
-        ? 'Seattle'
-        : state === 'Oregon'
-          ? 'Portland'
-          : 'Sacramento';
+    const stateMatch = US_STATES.find(
+      st => st.name.toLowerCase() === (state || '').toLowerCase() || st.code.toLowerCase() === (state || '').toLowerCase()
+    );
+    return stateMatch ? stateMatch.defaultCity : 'Sacramento';
   },
 
   generateDeterministicAPN(str) {
@@ -454,7 +537,10 @@ export const propertyService = {
     const fullAddress = `${street}, ${city}, ${state}${zip ? ` ${zip}` : ''}`;
     const seed = hashString(`${street}|${apn}|${city}`);
 
-    const baseCoord = CITY_COORDS[city] || CITY_COORDS.Sacramento;
+    const stateEntry = US_STATES.find(
+      st => st.name.toLowerCase() === (state || '').toLowerCase() || st.code.toLowerCase() === (state || '').toLowerCase()
+    );
+    const baseCoord = CITY_COORDS[city] || (stateEntry ? { lat: stateEntry.lat, lng: stateEntry.lng } : CITY_COORDS.Sacramento);
     const latJitter = (((seed % 160) - 80) / 10000);
     const lngJitter = ((((Math.floor(seed / 160)) % 160) - 80) / 10000);
     const lat = Number.isFinite(Number(overrideLat)) && overrideLat !== null

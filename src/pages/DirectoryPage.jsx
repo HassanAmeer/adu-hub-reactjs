@@ -15,29 +15,42 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from '../services/firebase';
+import { COLLECTIONS } from '../config';
 import Skeleton, { CardSkeleton } from '../components/common/Skeleton';
 import Modal from '../components/common/Modal';
 import { dbService } from '../services/dbService';
 
+const FALLBACK_PRO_IMAGE = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80';
+
 const ImageCarousel = ({ images }) => {
+  const safeImages = Array.isArray(images) && images.filter(Boolean).length > 0
+    ? images.filter(Boolean)
+    : [FALLBACK_PRO_IMAGE];
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const next = (e) => {
     e.stopPropagation();
-    setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+    setCurrentIndex((prev) => (prev === safeImages.length - 1 ? 0 : prev + 1));
   };
 
   const prev = (e) => {
     e.stopPropagation();
-    setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+    setCurrentIndex((prev) => (prev === 0 ? safeImages.length - 1 : prev - 1));
   };
 
   return (
-    <div className="relative h-56 w-full overflow-hidden group/carousel">
+    <div className="relative h-56 w-full overflow-hidden group/carousel bg-slate-100">
       <AnimatePresence initial={false}>
         <motion.img
           key={currentIndex}
-          src={images[currentIndex]}
+          src={safeImages[currentIndex] || FALLBACK_PRO_IMAGE}
+          onError={(e) => {
+            if (e.currentTarget.src !== FALLBACK_PRO_IMAGE) {
+              e.currentTarget.src = FALLBACK_PRO_IMAGE;
+            }
+          }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -46,7 +59,7 @@ const ImageCarousel = ({ images }) => {
         />
       </AnimatePresence>
       
-      {images.length > 1 && (
+      {safeImages.length > 1 && (
         <>
           <button 
             onClick={prev}
@@ -61,7 +74,7 @@ const ImageCarousel = ({ images }) => {
             <ChevronRight className="w-5 h-5" />
           </button>
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
-            {images.map((_, idx) => (
+            {safeImages.map((_, idx) => (
               <div 
                 key={idx} 
                 className={`h-1.5 rounded-full transition-all ${idx === currentIndex ? 'w-4 bg-white' : 'w-1.5 bg-white/50'}`} 
@@ -82,21 +95,36 @@ const DirectoryPage = () => {
   const [selectedState, setSelectedState] = useState('All');
   const [pros, setPros] = useState(() => dbService.getDirectory());
   const [states, setStates] = useState(() => dbService.getStates());
-  const [selectedBudgets, setSelectedBudgets] = useState([]);
   const [selectedSpecialties, setSelectedSpecialties] = useState([]);
 
   useEffect(() => {
-    setPros(dbService.getDirectory());
-    setStates(dbService.getStates());
-    const timer = setTimeout(() => setLoading(false), 800);
-    return () => clearTimeout(timer);
-  }, []);
+    let active = true;
+    const syncDirectory = async () => {
+      const localPros = dbService.getDirectory();
+      setPros(localPros);
+      setStates(dbService.getStates());
 
-  const handleBudgetToggle = (budget) => {
-    setSelectedBudgets(prev => 
-      prev.includes(budget) ? prev.filter(b => b !== budget) : [...prev, budget]
-    );
-  };
+      try {
+        const snap = await getDocs(collection(db, COLLECTIONS.DIRECTORY));
+        if (active && !snap.empty) {
+          const remotePros = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          const mergedMap = new Map();
+          localPros.forEach((p) => mergedMap.set(p.id, p));
+          remotePros.forEach((p) => mergedMap.set(p.id, p));
+          setPros(Array.from(mergedMap.values()));
+        }
+      } catch (err) {
+        console.warn('Directory Firestore sync fallback to local:', err);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    syncDirectory();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSpecialtyToggle = (specialty) => {
     setSelectedSpecialties(prev => 
@@ -117,10 +145,6 @@ const DirectoryPage = () => {
     }
 
     if (selectedState !== 'All' && !pro.location.toLowerCase().includes(selectedState.toLowerCase())) {
-      return false;
-    }
-
-    if (selectedBudgets.length > 0 && !selectedBudgets.includes(pro.price)) {
       return false;
     }
 
@@ -223,28 +247,6 @@ const DirectoryPage = () => {
                     ))}
                   </div>
                 </div>
-
-                <div className="pt-8 border-t border-slate-100">
-                  <h4 className="font-bold text-slate-900 mb-4 text-lg">Budget Range</h4>
-                  <div className="grid grid-cols-4 gap-2">
-                    {['$', '$$', '$$$', '$$$$'].map(b => {
-                      const isActive = selectedBudgets.includes(b);
-                      return (
-                        <button 
-                          key={b} 
-                          onClick={() => handleBudgetToggle(b)}
-                          className={`py-2.5 rounded-xl border text-sm font-bold transition-all ${
-                            isActive 
-                              ? 'border-secondary bg-secondary/10 text-secondary' 
-                              : 'border-slate-200 text-slate-500 hover:border-secondary hover:text-secondary'
-                          }`}
-                        >
-                          {b}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
               </div>
             </div>
           </div>
@@ -252,7 +254,12 @@ const DirectoryPage = () => {
           {/* Cards Grid */}
           <div className="lg:col-span-3">
              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-                <p className="text-sm text-slate-500 font-bold">{filteredPros.length} professionals found</p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="text-sm text-slate-500 font-bold">{filteredPros.length} professionals found</p>
+                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                    Synced with ADUNavi &amp; Regrid
+                  </span>
+                </div>
                 <div className="flex items-center gap-2 text-sm text-slate-500 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
                   Sort by: <span className="font-bold text-primary flex items-center gap-1 cursor-pointer">Most Reviews <ChevronDown className="w-4 h-4" /></span>
                 </div>

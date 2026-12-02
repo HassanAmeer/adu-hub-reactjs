@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { jsPDF } from 'jspdf';
 import {
   X,
   FileText,
@@ -13,7 +15,8 @@ import {
   ShieldCheck,
   AlertTriangle,
   Loader2,
-  UserCheck
+  UserCheck,
+  Lock
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { dbService } from '../../services/dbService';
@@ -32,11 +35,17 @@ const ProfessionalReportModal = ({
   propertyContext = {},
   currentUser
 }) => {
+  const navigate = useNavigate();
   const [modalStep, setModalStep] = useState(1); // 1: Generate/View, 2: Email Form, 3: Confirmation
   const [isGenerating, setIsGenerating] = useState(true);
   const [email, setEmail] = useState('');
   const [notes, setNotes] = useState('');
   const [emailError, setEmailError] = useState('');
+
+  const isProUser =
+    currentUser?.subscription === 'pro' ||
+    currentUser?.subscription === 'enterprise' ||
+    currentUser?.isPaid === true;
 
   const prop = report?.property || {};
   const address = prop.street || prop.address || propertyContext.address || 'Evaluated Property';
@@ -105,21 +114,126 @@ const ProfessionalReportModal = ({
   };
 
   const handleDownloadReport = () => {
-    const content = buildPlainTextReport();
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
+    if (!isProUser) return;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 44;
+    const contentWidth = pageWidth - margin * 2;
+    let y = 44;
+
+    const ensureSpace = (needed = 40) => {
+      if (y + needed > pageHeight - 50) {
+        doc.addPage();
+        y = 48;
+      }
+    };
+
+    // Header Banner
+    doc.setFillColor(15, 23, 42);
+    doc.roundedRect(margin, y, contentWidth, 66, 8, 8, 'F');
+    doc.setTextColor(16, 185, 129);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.text('ADUNAVI  •  PROFESSIONAL ADU FEASIBILITY REPORT', margin + 18, y + 24);
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(16);
+    doc.text(String(address).slice(0, 52), margin + 18, y + 46);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.setTextColor(203, 213, 225);
+    doc.text(`Generated: ${new Date().toLocaleDateString()}`, pageWidth - margin - 18, y + 24, { align: 'right' });
+    y += 84;
+
+    // Property Summary Card
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(226, 232, 240);
+    doc.roundedRect(margin, y, contentWidth, 74, 6, 6, 'FD');
+    doc.setTextColor(15, 23, 42);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text('PROPERTY & PARCEL OVERVIEW', margin + 14, y + 20);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(51, 65, 85);
+    doc.text(`Jurisdiction: ${jurisdiction}`, margin + 14, y + 38);
+    doc.text(`APN / Parcel #: ${apn}`, margin + 14, y + 54);
+    doc.text(`Zoning: ${zoning}`, margin + contentWidth / 2, y + 38);
+    doc.text(`Lot Size: ${lotSize}`, margin + contentWidth / 2, y + 54);
+    y += 92;
+
+    // Eligible ADU Development Paths
+    ensureSpace(80);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(15, 23, 42);
+    doc.text('ELIGIBLE ADU DEVELOPMENT PATHS', margin, y);
+    y += 14;
+
+    devOptions.forEach((opt) => {
+      ensureSpace(58);
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(margin, y, contentWidth, 48, 5, 5, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(15, 23, 42);
+      doc.text(`${opt.type}`, margin + 12, y + 18);
+      doc.setTextColor(5, 150, 105);
+      doc.setFontSize(8.5);
+      doc.text(opt.badge || 'Eligible', pageWidth - margin - 12, y + 18, { align: 'right' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(71, 85, 105);
+      doc.text(`Max Size: ${opt.maxSize}   •   Setbacks: ${opt.setbacks}   •   Est. Cost: ${opt.costRange || '$180k - $280k'}`, margin + 12, y + 35);
+      y += 56;
+    });
+
+    y += 8;
+    // Verified Standards & Field Verifications
+    ensureSpace(100);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(15, 23, 42);
+    doc.text('STATUTORY & FIELD VERIFICATION NOTES', margin, y);
+    y += 16;
+
+    const notesList = [
+      '• Statutory Preemption: Ministerial by-right approval protected under state ADU statutes.',
+      '• Impact Fees & Parking: $0 impact fees for units under 750 sq ft; transit parking exemptions may apply.',
+      '• Field Verifications: Verify sewer/water lateral capacity, hillside slope, and exact parcel survey before permit submittal.'
+    ];
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(51, 65, 85);
+    notesList.forEach((line) => {
+      const wrapped = doc.splitTextToSize(line, contentWidth);
+      ensureSpace(wrapped.length * 14 + 6);
+      doc.text(wrapped, margin, y);
+      y += wrapped.length * 14 + 4;
+    });
+
+    // Footer Consultancy Notice
+    ensureSpace(64);
+    y += 10;
+    doc.setFillColor(238, 242, 255);
+    doc.setDrawColor(199, 210, 254);
+    doc.roundedRect(margin, y, contentWidth, 48, 6, 6, 'FD');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(49, 46, 129);
+    doc.text('1-on-1 Professional ADU Consultancy Included', margin + 14, y + 20);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.text('An ADU Navi specialist will review your parcel report. Expected follow-up time: 24–48 hours.', margin + 14, y + 36);
+
     const safeSlug = String(address).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);
-    link.download = `adu-feasibility-report-${safeSlug || 'parcel'}.txt`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    dbService.addLog(`Downloaded professional feasibility report for: ${address}`);
+    doc.save(`ADUNavi-Feasibility-Report-${safeSlug || 'parcel'}.pdf`);
+    dbService.addLog(`Downloaded clean PDF feasibility report for: ${address}`);
   };
 
   const handlePrintReport = () => {
+    if (!isProUser) return;
     window.print();
   };
 
@@ -334,36 +448,87 @@ const ProfessionalReportModal = ({
                       </div>
                     </div>
 
-                    {/* Step 1 Actions: Print/Download + Proceed to Email */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                      <div className="flex items-center gap-2">
+                    {/* Step 1 Actions: Print/Download (PRO) + Proceed to Email */}
+                    <div className="space-y-2.5 pt-2">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={handleDownloadReport}
+                            disabled={!isProUser}
+                            title={isProUser ? 'Download clean PDF report' : 'Upgrade to PRO to unlock PDF download'}
+                            className={`px-4 py-2.5 rounded-xl border font-bold text-xs flex items-center gap-1.5 transition-colors ${
+                              isProUser
+                                ? 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer'
+                                : 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed opacity-75'
+                            }`}
+                          >
+                            {isProUser ? (
+                              <Download className="w-4 h-4 text-secondary" />
+                            ) : (
+                              <Lock className="w-3.5 h-3.5 text-amber-500" />
+                            )}
+                            Download PDF
+                            {!isProUser && (
+                              <span className="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px] font-extrabold">
+                                PRO
+                              </span>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handlePrintReport}
+                            disabled={!isProUser}
+                            title={isProUser ? 'Print feasibility report' : 'Upgrade to PRO to unlock printing'}
+                            className={`px-4 py-2.5 rounded-xl border font-bold text-xs flex items-center gap-1.5 transition-colors ${
+                              isProUser
+                                ? 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer'
+                                : 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed opacity-75'
+                            }`}
+                          >
+                            {isProUser ? (
+                              <Printer className="w-4 h-4 text-slate-500" />
+                            ) : (
+                              <Lock className="w-3.5 h-3.5 text-amber-500" />
+                            )}
+                            Print
+                            {!isProUser && (
+                              <span className="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 text-[10px] font-extrabold">
+                                PRO
+                              </span>
+                            )}
+                          </button>
+                        </div>
+
                         <button
                           type="button"
-                          onClick={handleDownloadReport}
-                          className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition-colors"
+                          onClick={() => setModalStep(2)}
+                          className="btn-primary !py-3 !px-6 text-sm flex items-center gap-2"
                         >
-                          <Download className="w-4 h-4 text-secondary" />
-                          Download Report
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handlePrintReport}
-                          className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition-colors"
-                        >
-                          <Printer className="w-4 h-4 text-slate-500" />
-                          Print
+                          <Mail className="w-4 h-4" />
+                          Send Report via Email
+                          <ArrowRight className="w-4 h-4" />
                         </button>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => setModalStep(2)}
-                        className="btn-primary !py-3 !px-6 text-sm flex items-center gap-2"
-                      >
-                        <Mail className="w-4 h-4" />
-                        Send Report via Email
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
+                      {!isProUser && (
+                        <div className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                          <span className="flex items-center gap-1.5 font-medium">
+                            <Lock className="w-3.5 h-3.5 text-amber-600 flex-shrink-0" />
+                            Download PDF &amp; Print are available on PRO accounts.
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onClose();
+                              navigate(currentUser ? '/dashboard/subscriptions' : '/login');
+                            }}
+                            className="font-extrabold text-amber-700 hover:text-amber-900 underline whitespace-nowrap cursor-pointer"
+                          >
+                            Upgrade to Unlock →
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </>
                 )}
